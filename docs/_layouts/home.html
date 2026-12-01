@@ -20,8 +20,8 @@ nook_top: true
     <p class="hero__meta"><strong>Now</strong> · {{ p.now | markdownify | remove: '<p>' | remove: '</p>' | strip }}<br>{{ p.education | markdownify | remove: '<p>' | remove: '</p>' | strip }}</p>
     <div class="actions">
       <a class="btn-meet" href="{{ p.meet_url }}"><span class="glyph" aria-hidden="true">☞</span>Meet with me</a>
-      {%- for link in p.links %}{% if link.label == 'Google Scholar' or link.label == 'CV' or link.label == 'GitHub' %}
-      <a{% if link.label == 'CV' %} class="actions__cv"{% endif %} href="{{ link.url }}">{{ link.label }}</a>
+      {%- for link in p.links %}{% if link.label == 'Google Scholar' or link.label == 'GitHub' %}
+      <a href="{{ link.url }}">{{ link.label }}</a>
       {%- endif %}{% endfor %}
     </div>
   </div>
