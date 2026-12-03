@@ -3,6 +3,15 @@
 # Writing page, the homepage and in /feed.xml.
 # kind: label for posts on this site; site: name of the host for posts elsewhere.
 # picture: pilcrow shows the ¶ panel beside the post on the Writing page.
+- title: Localizing Features in Parameter Space
+  url: /blog/localizing-features-in-parameter-space/
+  date: 2026-12-03
+  kind: Research post
+  excerpt: >-
+    Supervised representation-space-aware parameter decomposition (sRSPD)
+    finds the low-rank parameter component that computes an isolated
+    behavior; subtracting it erases that behavior…
+
 - title: The One Paragraph Blog
   url: /blog/one-paragraph-blog/
   date: 2026-11-10
