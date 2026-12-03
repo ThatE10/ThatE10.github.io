@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ethan Nguyen | Writing</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="preload" href="/fonts/LM-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/newsreader-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<style>
+/* The post in the look of e-10.net ("Folio, white"): Newsreader and IBM Plex Mono for the frame, Latin Modern for the
+   paper itself, blue rules, a red mark at the end. The article is laid out like a research post: a kicker, the title,
+   a grid of authors, affiliations and date, numbered sections and figures that run wider than the text. */
+{{FONTS}}
+:root{
+  --ink:#161A23; --body:#3D424D; --muted:#5A5F6B;
+  --blue:#263A9A; --red:#D9412B; --red-dark:#B5321F; --yellow:#F2C94C;
+  --line:#D9DBE3; --line-soft:#E3E5EC; --pill:#EEF0F8; --code:#F4F5F8;
+  --note:#F5F3EE; --note-line:#E4E1D6;
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --tex:"Latin Modern","Computer Modern Serif",Georgia,serif;
+  --glyph:"Glyphs","Segoe UI Symbol","Apple Symbols","DejaVu Sans",sans-serif;
+  --side:240px; --gap:64px; --text:680px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:400 18px/1.55 var(--serif);text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+img,svg{display:block;max-width:100%}
+a{color:var(--blue);text-underline-offset:3px}
+a:hover{color:var(--red-dark)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.quiet a{color:var(--ink);text-decoration-color:rgba(38,58,154,.5);text-underline-offset:4px}
+.quiet a:hover{color:var(--red-dark);text-decoration-color:var(--red-dark)}
+.skip{position:absolute;left:-999px;top:8px;background:#fff;padding:8px 12px;z-index:10}
+.skip:focus{left:8px}
+.glyph{font-family:var(--glyph);font-style:normal;line-height:1;color:var(--red)}
+.label{margin:0;font-family:var(--mono);font-size:12px;font-weight:400;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.page{min-height:100vh;display:flex;flex-direction:column}
+.wrap{width:100%;max-width:1200px;margin:0 auto;padding:0 clamp(16px,4vw,56px)}
+main{flex:1 0 auto}
+
+/* Masthead and footer, as on e-10.net */
+.masthead{padding-top:28px}
+.masthead__row{display:flex;align-items:center;gap:16px}
+.masthead__rule{flex:1 1 40px;height:1px;background:var(--blue)}
+.masthead__name{font-size:26px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.masthead__name:hover{color:var(--ink)}
+.masthead__nav{display:flex;gap:20px;font-family:var(--mono);font-size:12px}
+.masthead__nav a{display:inline-block;padding:14px 0}
+.masthead__nav a[aria-current]{text-decoration-thickness:2px;text-decoration-color:var(--red)}
+.masthead__bar{height:2px;background:var(--blue);margin-top:6px}
+.site-footer{padding:72px 0 28px}
+.fleuron{display:flex;align-items:center;gap:14px}
+.fleuron::before,.fleuron::after{content:"";flex:1 1 0;height:1px;background:var(--blue)}
+.fleuron .glyph{font-size:18px}
+.site-footer__row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 24px;padding-top:6px;font-family:var(--mono);font-size:12px}
+.site-footer__links{display:flex;flex-wrap:wrap;gap:0 20px}
+.site-footer__links a{display:inline-block;padding:14px 0}
+.site-footer__place{color:var(--muted)}
+
+/* The article: a side column (contents, details) and the text column; figures span both and more */
+.post{max-width:calc(var(--side) + var(--gap) + var(--text));margin:0 auto;padding-top:44px}
+.grid{display:grid;grid-template-columns:var(--side) minmax(0,var(--text));column-gap:var(--gap)}
+.grid > *{grid-column:2;min-width:0}
+.grid > .side{grid-column:1}
+.kicker{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.kicker a{display:inline-flex;align-items:center;min-height:32px}
+.kicker .sep{color:var(--line)}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--pill);color:var(--blue);font-family:var(--mono);font-size:11.5px;line-height:1.5;letter-spacing:0;text-transform:none}
+.post h1{margin:18px 0 0;font:400 46px/1.15 var(--tex);color:#111;letter-spacing:-.005em;text-wrap:balance}
+.standfirst{margin:18px 0 0;font:400 21px/1.5 var(--serif);color:var(--body)}
+.head-rule{height:1px;background:var(--blue);margin:34px 0 0;grid-column:1 / -1}
+.meta-row{padding-top:22px}
+.side{display:flex;flex-direction:column;gap:22px}
+.side p:not(.label){margin:4px 0 0;font-size:17px}
+.toc ol{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
+.toc a{display:flex;gap:10px;align-items:baseline;min-height:30px;padding:2px 0;color:var(--ink);text-decoration:none;font-size:16.5px;line-height:1.35}
+.toc a:hover{color:var(--red-dark)}
+.toc .n{flex:0 0 18px;font-family:var(--mono);font-size:11.5px;color:var(--blue)}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:22px 32px;margin:0}
+.meta dt{margin:0}
+.meta dd{margin:8px 0 0;font-size:17px;line-height:1.45}
+.meta dd > span{display:block}
+.meta sup{font-family:var(--mono);font-size:10px;color:var(--blue);margin-left:1px}
+.meta .links a{display:block;width:max-content;font-family:var(--mono);font-size:12.5px;line-height:2;white-space:nowrap}
+.context{margin:22px 0 0;font-size:17px;color:var(--body)}
+
+/* The paper */
+.post-body{padding-top:20px;margin-top:40px;border-top:1px solid var(--line);color:#111;font-family:var(--tex)}
+.post-body > p,.post-body > ul,.post-body > ol,.post-body > blockquote{font-size:20px;line-height:1.6}
+.post-body > p{margin:0;text-align:justify;-webkit-hyphens:auto;hyphens:auto}
+.post-body > p + p{text-indent:1.5em}
+.post-body > p.end::after{content:" \220E";color:var(--red)}
+.post-body h2{margin:1.7em 0 .6em;font:700 24px/1.3 var(--tex);scroll-margin-top:24px}
+.post-body h2 .n{display:inline-block;min-width:1.6em;font:400 14px/1 var(--mono);color:var(--blue);vertical-align:3px}
+.post-body h3{margin:1.4em 0 .5em;font:700 20px/1.3 var(--tex)}
+.post-body h4{margin:1.2em 0 .4em;font:italic 400 20px/1.3 var(--tex)}
+.post-body ul,.post-body ol{margin:.8em 0;padding-left:1.5em}
+.post-body li{margin:.25em 0}
+.post-body blockquote{margin:1em 0;padding-left:1em;border-left:2px solid var(--line)}
+.post-body hr{grid-column:2;border:0;height:1px;background:var(--line-soft);margin:2em 0}
+.post-body a{color:var(--blue)}
+.post-body code{font-family:var(--mono);font-size:.8em;background:var(--code);padding:.1em .3em;border-radius:3px}
+.post-body sup.fn{font-family:var(--mono);font-size:11px;line-height:0}
+.post-body sup.fn a{text-decoration:none;padding:0 1px}
+.math{margin:1em 0;overflow-x:auto;overflow-y:hidden;text-align:center;font-size:20px}
+.math .katex{font-size:1.12em}
+.post-body .imath .katex,.fig figcaption .imath .katex{font-size:1.04em}
+.raw{font-family:var(--mono);font-size:.85em}
+.code{position:relative;margin:1.1em 0}
+.code pre{margin:0;padding:16px 92px 16px 18px;background:var(--code);border-radius:4px;overflow-x:auto;font:400 14px/1.6 var(--mono);color:var(--ink)}
+.code .prompt{color:var(--muted);user-select:none}
+.code button{position:absolute;top:9px;right:10px;min-height:30px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--blue);font:400 11.5px/1 var(--mono);cursor:pointer}
+.code button:hover{border-color:var(--blue)}
+
+/* Figures: numbered, captioned below, wider than the text where they need the room */
+.fig{grid-column:1 / -1;margin:2.4em 0 2.2em;font-family:var(--serif)}
+.fig.wide{justify-self:center;width:min(1200px,calc(100vw - 2 * clamp(16px,4vw,56px)))}
+.fig-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 18px;padding-bottom:10px;margin-bottom:16px;border-bottom:1px solid var(--line-soft)}
+.fig-head .label{font-size:11px}
+.fig-head a.label{text-decoration:none;color:var(--blue);letter-spacing:.08em}
+.fig-head a.label:hover{color:var(--red-dark)}
+.fig figcaption{max-width:var(--text);margin:16px auto 0;font:400 16.5px/1.5 var(--tex);color:var(--body);text-align:left}
+.fig figcaption b{color:#111}
+.widget-box{max-width:clamp(760px,calc((100vh - 240px) * 1.81),1160px);margin:0 auto}
+.demo-frame{position:relative;height:clamp(700px,84vh,860px);border:1px solid var(--line);background:#fff}
+.demo-frame iframe{display:block;width:100%;height:100%;border:0}
+.demo-embed iframe{display:block;width:100%;height:640px;border:0;background:transparent}
+.fig img{margin:0 auto;height:auto}
+
+/* The widget, in this page's type and ink (its regions keep their own colours) */
+.fig .mi-widget{--ink:#161A23;--muted:#5A5F6B;--line:#D9DBE3;--edge:#D9DBE3;--well:#F7F8FB;
+  --font-sans:"Newsreader",Georgia,serif;--font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+.fig .mi-widget .cc-seg__opt{border-radius:0}
+.fig .mi-widget .cc-seg__opt:hover{background:#F7F8FB}
+.fig .mi-widget .cc-seg__opt[aria-pressed="true"]{color:#fff}
+.fig .mi-widget .cc-seg__opt[aria-pressed="true"] .k{color:#C5CAE0}
+.fig .mi-widget .cc-seg__opt .s{font-family:var(--tex)}
+.fig .mi-widget .mi-pulse{stroke:var(--blue)}
+.fig .mi-widget .cc-seg__opt:focus-visible,.fig .mi-widget .mi-handle:focus-visible{outline-color:var(--blue)}
+
+/* Notes */
+.notes{grid-column:2;margin-top:2.4em;padding-top:14px;border-top:1px solid var(--line)}
+.notes ol{margin:10px 0 0;padding-left:1.4em;font:400 16px/1.5 var(--tex);color:var(--body)}
+.notes li{margin:.4em 0;padding-left:.2em}
+.notes li::marker{font-family:var(--mono);font-size:12px;color:var(--blue)}
+.notes a{color:var(--blue)}
+.more-writing{grid-column:2;margin-top:48px;padding-top:6px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;font-family:var(--serif);font-size:17px}
+.more-writing a{display:inline-flex;align-items:center;min-height:44px}
+
+/* Narrow screens: one column, the details above the paper */
+@media (max-width:960px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .grid > *,.grid > .side,.notes,.more-writing,.post-body hr{grid-column:1}
+  .fig{grid-column:1}
+  .meta-row .side{order:2;margin-top:26px;padding-top:14px;border-top:1px solid var(--line-soft)}
+  .toc ol{flex-direction:row;flex-wrap:wrap;gap:0 18px}
+}
+@media (max-width:700px){
+  body{font-size:17px}
+  .masthead{padding-top:18px}
+  .masthead__row{display:grid;grid-template-columns:1fr auto 1fr;column-gap:12px}
+  .masthead__name{grid-row:1;grid-column:2;font-size:24px}
+  .masthead__rule--l{grid-row:1;grid-column:1}
+  .masthead__rule--r{grid-row:1;grid-column:3}
+  .masthead__nav{grid-row:2;grid-column:1 / span 3;justify-self:center;gap:14px;font-size:11px}
+  .masthead__nav a{padding:13px 0}
+  .masthead__bar{margin-top:0}
+  .post{padding-top:24px}
+  .post h1{font-size:32px}
+  .standfirst{font-size:18.5px}
+  .post-body > p,.post-body > ul,.post-body > ol,.post-body > blockquote{font-size:18px;line-height:1.58}
+  .post-body > p{text-align:left;-webkit-hyphens:manual;hyphens:manual}
+  .post-body h2{font-size:21px}
+  .math{font-size:16px}
+  .demo-frame{height:clamp(620px,80vh,760px)}
+  .code pre{font-size:13px}
+}
+
+/* Centred single column (2026-12-01): text, header and notes share one centred measure. Figures are open (no box):
+   a blue rule and a label line on top, the tool itself across the full page width (the masthead's width), and the
+   caption under it on the text measure. */
+:root{--text:700px;--gut:clamp(16px,4vw,56px);--figw:calc(min(1200px,100vw) - 2 * var(--gut))}
+.post{max-width:var(--text)}
+.grid,.grid.meta-row{display:block}
+.head-rule{margin-top:30px}
+.meta-row{display:flex!important;flex-direction:column;gap:26px}
+.meta-row > div{order:1}
+.meta-row .side{order:2;flex-direction:row;flex-wrap:wrap;gap:12px 40px;padding-top:16px;border-top:1px solid var(--line-soft)}
+.meta-row .toc ol{flex-direction:column}
+.meta-row .side > *{flex:1 1 260px}
+.post-body hr,.notes,.more-writing{grid-column:auto}
+.fig,.fig.wide{width:var(--figw);margin:2.8em 0 2.6em calc((100% - var(--figw)) / 2);justify-self:auto}
+.fig-head{margin:0 0 18px;padding:10px 0 0;border-top:1px solid var(--blue);border-bottom:0}
+.fig figcaption{max-width:var(--text);margin:18px auto 0}
+.widget-box{max-width:min(100%,calc((100vh - 200px) * 1.81));margin:0 auto}
+.fig .sr1{margin:0 auto;max-width:none}
+.fig .sr1 .sr1-head{display:none}
+.demo-embed{margin:0}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body class="quiet">
+<a class="skip" href="#main">Skip to content</a>
+<div class="page">
+  <div class="wrap">
+    <header class="masthead">
+      <div class="masthead__row">
+        <span class="masthead__rule masthead__rule--l"></span>
+        <a class="masthead__name" href="https://e-10.net/">Ethan Nguyen</a>
+        <span class="masthead__rule masthead__rule--r"></span>
+        <nav class="masthead__nav" aria-label="Primary">
+          <a href="https://e-10.net/#research">Research</a>
+          <a href="https://e-10.net/blog/" aria-current="page">Writing</a>
+          <a href="https://e-10.net/tools/">Tools</a>
+          <a href="https://e-10.net/#about">About</a>
+          <a href="https://docs.google.com/document/d/1Yg-dObFKN_EfkT3dJJqFO5eTYOaExlIg_x6iFjj0Zwg/edit">CV</a>
+        </nav>
+      </div>
+      <div class="masthead__bar"></div>
+    </header>
+  </div>
+  <main id="main" class="wrap"></main>
+  <div class="wrap">
+    <footer class="site-footer">
+      <div class="fleuron" aria-hidden="true"><span class="glyph">&#10086;</span></div>
+      <div class="site-footer__row">
+        <nav class="site-footer__links" aria-label="Elsewhere">
+          <a href="https://scholar.google.com/citations?hl=en&amp;user=MHFb7IIAAAAJ">Google Scholar</a>
+          <a href="https://github.com/ThatE10">GitHub</a>
+          <a href="https://www.linkedin.com/in/that-ethan-nguyen/">LinkedIn</a>
+          <a href="https://www.lesswrong.com/users/thate10">LessWrong</a>
+          <a href="https://docs.google.com/document/d/1Yg-dObFKN_EfkT3dJJqFO5eTYOaExlIg_x6iFjj0Zwg/edit">CV</a>
+        </nav>
+        <span class="site-footer__place">Ethan's Internet Nook · Charlotte, NC</span>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<script type="text/markdown" id="post">
+{{POST}}</script>
+
+<template id="widget-isolating-component">
+{{WIDGET_HTML}}</template>
+<script>
+window.__widgets = {'isolating-component': {{WIDGET_JS}}};
+</script>
+
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'') || 'section';
+const NE = ' <span aria-hidden="true">&#8599;</span>';
+
+/* ── the header block: "Key: value" lines, and lists as the lines that follow a key with no value
+   (the same reading as the test page's, so one Markdown file serves both) ── */
+function readHeader(text){
+  const meta = {}; let key = null;
+  text.split('\n').forEach(line => {
+    if (!line.trim()) return;
+    const kv = line.match(/^([A-Za-z][A-Za-z ]*?)\s*:\s*(.*)$/);
+    if (kv){ key = kv[1].toLowerCase(); meta[key] = kv[2].trim() || []; }
+    else if (key && Array.isArray(meta[key])) meta[key].push(line.trim().replace(/^-\s+/,''));
+  });
+  return meta;
+}
+const val = (m,k) => Array.isArray(m[k]) ? '' : (m[k] || '');
+const list = (m,k) => Array.isArray(m[k]) ? m[k] : (m[k] ? [m[k]] : []);
+const pair = s => { const i = s.indexOf('|'); return i<0 ? {label:s.trim(), url:''} : {label:s.slice(0,i).trim(), url:s.slice(i+1).trim()}; };
+const safeUrl = u => (/^[a-z][a-z0-9+.-]*:/i.test(u) && !/^(https?|mailto):/i.test(u)) ? '#' : u;
+const anchor = (u, inner, cls) => { const h = safeUrl(u || '#'); return '<a'+(cls ? ' class="'+cls+'"' : '')+' href="'+esc(h)+'"'+(/^https?:/i.test(h) ? ' target="_blank" rel="noopener"' : '')+'>'+inner+'</a>'; };
+
+/* ── inline Markdown ── */
+function inline(src, notes){
+  let s = src.replace(/<footnote>([\s\S]*?)<\/footnote>/g, (_, t) => { notes.push(t); return '{{{N'+notes.length+'}}}'; });
+  const maths = [];
+  s = s.replace(/\$([^$\n]+?)\$/g, (_, t) => { maths.push(t); return '{{{M'+(maths.length-1)+'}}}'; });
+  s = esc(s);
+  const codes = [];
+  s = s.replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return '{{{C'+(codes.length-1)+'}}}'; });
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => { const h = safeUrl(u); return '<a href="'+h+'"'+(/^https?:/i.test(h) ? ' target="_blank" rel="noopener"' : '')+'>'+t+'</a>'; });
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*\s][^*]*?)\*/g, '<em>$1</em>');
+  s = s.replace(/\{\{\{C(\d+)\}\}\}/g, (_, i) => '<code>'+codes[+i]+'</code>');
+  s = s.replace(/\{\{\{M(\d+)\}\}\}/g, (_, i) => '<span class="imath raw" data-tex="'+esc(maths[+i])+'">'+esc(maths[+i])+'</span>');
+  s = s.replace(/\{\{\{N(\d+)\}\}\}/g, (_, n) => '<sup class="fn"><a href="#note-'+n+'" id="noteref-'+n+'" aria-label="Note '+n+'">'+n+'</a></sup>');
+  return s;
+}
+
+/* ── block Markdown: one pass over the lines ── */
+function fenced(lang, buf){
+  if (lang==='demo' || lang==='placeholder' || lang==='widget'){
+    const o = {t:lang, title:'', props:{}};
+    buf.forEach(l => { if (!l.trim()) return; const kv = /^\s*https?:\/\//i.test(l) ? null : l.match(/^([a-z]+)\s*:\s*(.*)$/i);
+      if (!o.title && !kv) o.title = l.trim(); else if (kv) o.props[kv[1].toLowerCase()] = kv[2].trim(); else o.title += ' '+l.trim(); });
+    return o;
+  }
+  return {t:'code', lang:lang, text:buf.join('\n')};
+}
+function readBlocks(md){
+  const L = md.split('\n'), out = [], para = []; let i = 0, m;
+  const flush = () => { if (para.length){ out.push({t:'p', text:para.join(' ')}); para.length = 0; } };
+  const isItem = l => /^\s*([-*]|\d+\.)\s+/.test(l);
+  while (i<L.length){ const line = L[i];
+    if ((m = line.match(/^```\s*([\w-]*)\s*$/))){ flush(); const buf = []; i++; while (i<L.length && !/^```\s*$/.test(L[i])) buf.push(L[i++]); i++; out.push(fenced(m[1].toLowerCase(), buf)); continue; }
+    if (/^\$\$/.test(line.trim())){ flush(); let t = line.trim().slice(2), buf = [];
+      if (/\$\$\s*$/.test(t) && t.trim().length>2){ buf.push(t.replace(/\$\$\s*$/, '')); i++; }
+      else { if (t.trim()) buf.push(t); i++; while (i<L.length && !/\$\$\s*$/.test(L[i])) buf.push(L[i++]); if (i<L.length){ const last = L[i++].replace(/\$\$\s*$/, ''); if (last.trim()) buf.push(last); } }
+      out.push({t:'math', tex:buf.join('\n').trim()}); continue; }
+    if ((m = line.match(/^(#{1,3})\s*([^#\s].*?)\s*#*\s*$/))){ flush(); out.push({t:'h', level:m[1].length, text:m[2]}); i++; continue; }
+    if (!line.trim()){ flush(); i++; continue; }
+    if (/^(-{3,}|\*{3,})\s*$/.test(line)){ flush(); out.push({t:'hr'}); i++; continue; }
+    if (/^>\s?/.test(line)){ flush(); const buf = []; while (i<L.length && /^>\s?/.test(L[i])) buf.push(L[i++].replace(/^>\s?/,'')); out.push({t:'quote', text:buf.join(' ')}); continue; }
+    if (isItem(line)){ flush(); const ordered = /^\s*\d/.test(line), items = [];
+      while (i<L.length && isItem(L[i])){ let it = L[i++].replace(/^\s*([-*]|\d+\.)\s+/,''); while (i<L.length && /^\s{2,}\S/.test(L[i]) && !isItem(L[i])) it += ' '+L[i++].trim(); items.push(it); }
+      out.push({t:'list', ordered:ordered, items:items}); continue; }
+    if ((m = line.match(/^!\[([^\]]*)\]\((\S+?)(?:\s+"([^"]*)")?\)\s*$/))){ flush(); out.push({t:'img', alt:m[1], src:m[2], caption:m[3] || ''}); i++; continue; }
+    if (/^<(figure|div|img|video|table|details|svg)\b/i.test(line)){ flush(); const buf = []; while (i<L.length && L[i].trim()) buf.push(L[i++]); out.push({t:'html', html:buf.join('\n')}); continue; }
+    para.push(line.trim()); i++;
+  }
+  flush(); return out;
+}
+
+/* ── drawing ── */
+const UNNUMBERED = /^(acknowledge?ments?|notes|references|appendix)\b/i;
+function codeBlock(b){
+  const lines = b.text.replace(/\s+$/,'').split('\n'), shell = /^(bash|sh|shell|console|install)$/.test(b.lang);
+  const html = lines.map(l => (shell ? '<span class="prompt">$ </span>' : '')+esc(l)).join('\n');
+  return '<div class="code"><pre><code>'+html+'</code></pre><button type="button" data-copy="'+esc(lines.join('\n'))+'">Copy</button></div>';
+}
+function figure(kind, inner, cap, n, notes, head){
+  return '<figure class="fig'+(kind==='wide' ? ' wide' : '')+'" id="fig-'+n+'">'
+    +'<div class="fig-head"><span class="label">'+(head.text ? esc(head.text) : 'Figure '+n+(head.kind ? ' · '+esc(head.kind) : ''))+'</span>'+(head.right || '')+'</div>'
+    +inner+(cap ? '<figcaption><b>Figure '+n+'.</b> '+inline(cap, notes)+'</figcaption>' : '')+'</figure>';
+}
+function drawBody(items, notes, st){
+  return items.map(b => {
+    if (b.t==='p') return '<p>'+inline(b.text, notes)+'</p>';
+    if (b.t==='h') return b.level===2 ? '<h3>'+inline(b.text, notes)+'</h3>' : '<h4>'+inline(b.text, notes)+'</h4>';
+    if (b.t==='list'){ const tag = b.ordered ? 'ol' : 'ul'; return '<'+tag+'>'+b.items.map(x => '<li>'+inline(x, notes)+'</li>').join('')+'</'+tag+'>'; }
+    if (b.t==='quote') return '<blockquote>'+inline(b.text, notes)+'</blockquote>';
+    if (b.t==='hr') return '<hr>';
+    if (b.t==='code') return codeBlock(b);
+    if (b.t==='math') return '<div class="math raw" data-tex="'+esc(b.tex)+'">'+esc(b.tex)+'</div>';
+    if (b.t==='widget'){ const n = ++st.fig;
+      return figure('wide', '<div class="widget-box"><div data-widget="'+esc(b.title)+'"></div></div>', b.props.caption, n, notes,
+        {text:'Interactive Geometric Dynamics in Concept Erasure Demo'}); }   /* the tag line stands alone; "Figure 1." leads the caption */
+    if (b.t==='demo' && b.title==='capability-console'){
+      const tasks = figure('wide', '<div class="demo-embed"><iframe src="/demo?only=fig" data-only="fig" title="Interactive Demo" loading="lazy" scrolling="no"></iframe></div>',
+        b.props.caption, ++st.fig, notes, {text:'Interactive Demo'});
+      return tasks; }
+    if (b.t==='demo'){ const n = ++st.fig, url = safeUrl(b.title), full = b.props.full || url;
+      const name = b.props.title || 'Live demo';
+      return figure('wide', '<div class="demo-frame"><iframe src="'+esc(url)+'" title="'+esc(name)+'" loading="lazy" allow="clipboard-write"></iframe></div>',
+        b.props.caption, n, notes, {kind:name, right:'<a class="label" href="'+esc(full)+'" target="_blank" rel="noopener">Open the full demo'+NE+'</a>'}); }
+    if (b.t==='img'){ const n = ++st.fig; return figure('', '<img src="'+esc(safeUrl(b.src))+'" alt="'+esc(b.alt)+'">', b.caption, n, notes, {}); }
+    if (b.t==='html') return '<div class="fig">'+b.html+'</div>';
+    return '';
+  }).join('');
+}
+function drawHead(meta, secs, words){
+  const marks = s => s.split(',').map(x => x.trim()).filter(Boolean).join(',');
+  const authors = list(meta,'authors').map(a => { const p = pair(a), m = p.label.match(/^(.*?)\s*\^\s*(.+)$/);
+    const name = esc(m ? m[1].trim() : p.label), sup = m ? '<sup>'+esc(marks(m[2]))+'</sup>' : '';
+    return '<span>'+(p.url ? anchor(p.url, name) : name)+sup+'</span>'; });
+  const affils = list(meta,'affiliations').map(a => { const m = a.match(/^\^?\s*([^\s:.)]+)[\s:.)]+(.+)$/);
+    return '<span>'+(m ? '<sup>'+esc(m[1])+'</sup> '+esc(m[2].trim()) : esc(a))+'</span>'; });
+  const one = k => val(meta,k) ? pair(val(meta,k)) : null;
+  const project = one('project'), fellowship = one('fellowship'), topic = val(meta,'topic'), pub = val(meta,'published');
+  const links = list(meta,'links').concat(list(meta,'link')).map(pair).filter(p => p.label && p.url).map(p => anchor(p.url, esc(p.label)+NE));
+  const ctx = [project ? 'From the project '+(project.url ? anchor(project.url, esc(project.label)) : esc(project.label)) : '',
+               fellowship ? (fellowship.url ? anchor(fellowship.url, esc(fellowship.label)) : esc(fellowship.label)) : ''].filter(Boolean);
+  const toc = secs.filter(s => s.title!==null).map(s => '<li><a href="#'+s.id+'"><span class="n">'+(s.n || '')+'</span><span>'+inline(s.title, [])+'</span></a></li>').join('');
+  const mins = Math.max(1, Math.round(words/230));
+  return '<div class="grid"><p class="kicker"><a href="https://e-10.net/blog/">&#8592; Writing</a>'
+      +(topic ? '<span class="sep">·</span><span class="pill">'+esc(topic)+'</span>' : '')
+      +'<span class="sep">·</span><span>'+(pub ? esc(pub) : 'Draft')+'</span></p>'
+    +'<h1>'+esc(val(meta,'title') || 'Untitled')+'</h1>'
+    +(val(meta,'standfirst') ? '<p class="standfirst">'+inline(val(meta,'standfirst'), [])+'</p>' : '')
+    +'<div class="head-rule"></div></div>'
+    +'<div class="grid meta-row"><aside class="side" aria-label="About this post">'
+      +(toc ? '<nav class="toc" aria-label="Contents"><p class="label">Contents</p><ol>'+toc+'</ol></nav>' : '')
+      +'<div><p class="label">Reading time</p><p>'+mins+' minutes</p></div></aside>'
+    +'<div><dl class="meta">'
+      +(authors.length ? '<div><dt class="label">Authors</dt><dd>'+authors.join('')+'</dd></div>' : '')
+      +(affils.length ? '<div><dt class="label">Affiliations</dt><dd>'+affils.join('')+'</dd></div>' : '')
+      +'<div><dt class="label">Published</dt><dd>'+(pub ? esc(pub) : 'Draft, not yet published')+'</dd></div>'
+      +(links.length ? '<div><dt class="label">Links</dt><dd class="links">'+links.join('')+'</dd></div>' : '')
+    +'</dl>'+(ctx.length ? '<p class="context">'+ctx.join(' · ')+'</p>' : '')+'</div></div>';
+}
+function draw(src){
+  src = src.replace(/\r\n?/g,'\n').replace(/^\s*\n/,'');
+  const fm = src.match(/^---\n([\s\S]*?)\n---[ \t]*\n?([\s\S]*)$/), meta = fm ? readHeader(fm[1]) : {}, blocks = readBlocks(fm ? fm[2] : src);
+  const secs = [], notes = [], used = {}; let cur = {title:null, items:[]}, num = 0;
+  blocks.forEach(b => { if (b.t==='h' && b.level===1){ if (cur.title!==null || cur.items.length) secs.push(cur); cur = {title:b.text, items:[]}; } else cur.items.push(b); });
+  if (cur.title!==null || cur.items.length) secs.push(cur);
+  secs.forEach(s => { let id = 'sec-'+slug(s.title || 'opening'); while (used[id]) id += '-2'; used[id] = true; s.id = id;
+    if (s.title!==null && !UNNUMBERED.test(s.title)) s.n = ++num; });
+  const words = blocks.filter(b => b.t==='p' || b.t==='list').map(b => b.text || b.items.join(' ')).join(' ').split(/\s+/).length;
+  const st = {fig:0};
+  let body = secs.map(s => (s.title!==null ? '<h2 id="'+s.id+'">'+(s.n ? '<span class="n">'+s.n+'</span>' : '')+inline(s.title, notes)+'</h2>' : '')+drawBody(s.items, notes, st)).join('');
+  /* the red end mark on the last paragraph of the paper */
+  const at = body.lastIndexOf('<p>'); if (at>=0) body = body.slice(0, at)+'<p class="end">'+body.slice(at+3);
+  const side = [];
+  const noteList = notes.length ? '<section class="notes" id="notes"><p class="label">Notes</p><ol>'
+    +notes.map((t,k) => '<li id="note-'+(k+1)+'">'+inline(t, side)+' <a href="#noteref-'+(k+1)+'" aria-label="Back to the text">&#8617;</a></li>').join('')+'</ol></section>' : '';
+  $('main').innerHTML = '<article class="post">'+drawHead(meta, secs, words)
+    +'<div class="grid post-body">'+body+noteList
+    +'<nav class="more-writing" aria-label="More writing"><a href="https://e-10.net/blog/">&#8592; All writing</a><a href="https://e-10.net/">e-10.net</a></nav></div></article>';
+  document.title = (val(meta,'title') || 'Untitled')+' | Ethan Nguyen';
+}
+function mount(){
+  const seen = {};
+  Array.prototype.forEach.call(document.querySelectorAll('[data-widget]'), m => {
+    const id = m.dataset.widget, tpl = $('widget-'+id), start = (window.__widgets || {})[id];
+    if (!tpl || !start || seen[id]) return;
+    seen[id] = true; m.appendChild(tpl.content.cloneNode(true)); start(m.firstElementChild);
+  });
+  typeset();
+}
+function typeset(){
+  if (!window.katex) return;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-tex].raw'), n => {
+    try { window.katex.render(n.dataset.tex, n, {displayMode:n.classList.contains('math'), throwOnError:false}); n.classList.remove('raw'); } catch (e) {}
+  });
+}
+window.addEventListener('load', typeset);
+let shown = null;
+function render(src){ if (src===shown) return; shown = src; const y = window.scrollY; draw(src); mount(); if (y) window.scrollTo(0, y); }
+
+/* The post as it stands on the test site (the copy edited in place on the test page), else the copy built in. */
+render($('post').textContent);
+fetch('/api/review', {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(d => { if (d && typeof d.md==='string' && d.md.trim()) render(d.md); }).catch(() => {});
+
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-copy]'); if (!b) return;
+  const say = t => { b.textContent = t; clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = 'Copy'; }, 1600); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(b.dataset.copy).then(() => say('Copied'), () => say('Select and copy'));
+  else say('Select and copy');
+});
+})();
+</script>
+<script>
+addEventListener('message', e => { const d = e.data; if (!d || !d.demoHeight || !d.only) return;
+  document.querySelectorAll('.demo-embed iframe[data-only="'+d.only+'"]').forEach(f => { if (f.contentWindow === e.source) f.style.height = Math.ceil(d.demoHeight)+'px'; }); });
+</script>
+</body>
+</html>

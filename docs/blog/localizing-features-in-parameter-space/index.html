@@ -1,0 +1,1193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Localizing Features in Parameter Space | Ethan Nguyen</title>
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Supervised representation-space-aware parameter decomposition (sRSPD) finds the low-rank parameter component that computes an isolated behavior; subtracting it erases that behavior.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Localizing Features in Parameter Space">
+<meta property="og:description" content="Supervised representation-space-aware parameter decomposition (sRSPD) finds the low-rank parameter component that computes an isolated behavior; subtracting it erases that behavior.">
+<meta property="og:site_name" content="Ethan Nguyen">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/img/icon-180.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="alternate" type="application/atom+xml" title="Ethan Nguyen — Writing" href="/feed.xml">
+<link rel="preload" href="/assets/fonts/LM-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/newsreader-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<style>
+/* The post in the look of e-10.net ("Folio, white"): Newsreader and IBM Plex Mono for the frame, Latin Modern for the
+   paper itself, blue rules, a red mark at the end. The article is laid out like a research post: a kicker, the title,
+   a grid of authors, affiliations and date, numbered sections and figures that run wider than the text. */
+@font-face{font-family:"Newsreader";font-style:normal;font-weight:400;font-display:swap;src:url("/assets/fonts/newsreader-400.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Newsreader";font-style:normal;font-weight:400;font-display:swap;src:url("/assets/fonts/newsreader-ext-400.woff2") format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-017F}
+@font-face{font-family:"Newsreader";font-style:normal;font-weight:500;font-display:swap;src:url("/assets/fonts/newsreader-500.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Newsreader";font-style:normal;font-weight:500;font-display:swap;src:url("/assets/fonts/newsreader-ext-500.woff2") format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-017F}
+@font-face{font-family:"Newsreader";font-style:italic;font-weight:400;font-display:swap;src:url("/assets/fonts/newsreader-400-italic.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400;font-display:swap;src:url("/assets/fonts/plex-mono-400.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400;font-display:swap;src:url("/assets/fonts/plex-mono-ext-400.woff2") format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-017F}
+@font-face{font-family:"Glyphs";font-style:normal;font-weight:400;font-display:block;src:url("/assets/fonts/glyphs.woff2") format("woff2");unicode-range:U+261C,U+261E,U+2766}
+@font-face{font-family:"Latin Modern";font-style:normal;font-weight:400;font-display:swap;src:url("/assets/fonts/LM-regular.woff2") format("woff2")}
+@font-face{font-family:"Latin Modern";font-style:italic;font-weight:400;font-display:swap;src:url("/assets/fonts/LM-italic.woff2") format("woff2")}
+@font-face{font-family:"Latin Modern";font-style:normal;font-weight:700;font-display:swap;src:url("/assets/fonts/LM-bold.woff2") format("woff2")}
+@font-face{font-family:"Latin Modern";font-style:italic;font-weight:700;font-display:swap;src:url("/assets/fonts/LM-bold-italic.woff2") format("woff2")}
+:root{
+  --ink:#161A23; --body:#3D424D; --muted:#5A5F6B;
+  --blue:#263A9A; --red:#D9412B; --red-dark:#B5321F; --yellow:#F2C94C;
+  --line:#D9DBE3; --line-soft:#E3E5EC; --pill:#EEF0F8; --code:#F4F5F8;
+  --note:#F5F3EE; --note-line:#E4E1D6;
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --tex:"Latin Modern","Computer Modern Serif",Georgia,serif;
+  --glyph:"Glyphs","Segoe UI Symbol","Apple Symbols","DejaVu Sans",sans-serif;
+  --side:240px; --gap:64px; --text:680px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:400 18px/1.55 var(--serif);text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+img,svg{display:block;max-width:100%}
+a{color:var(--blue);text-underline-offset:3px}
+a:hover{color:var(--red-dark)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.quiet a{color:var(--ink);text-decoration-color:rgba(38,58,154,.5);text-underline-offset:4px}
+.quiet a:hover{color:var(--red-dark);text-decoration-color:var(--red-dark)}
+.skip{position:absolute;left:-999px;top:8px;background:#fff;padding:8px 12px;z-index:10}
+.skip:focus{left:8px}
+.glyph{font-family:var(--glyph);font-style:normal;line-height:1;color:var(--red)}
+.label{margin:0;font-family:var(--mono);font-size:12px;font-weight:400;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.page{min-height:100vh;display:flex;flex-direction:column}
+.wrap{width:100%;max-width:1200px;margin:0 auto;padding:0 clamp(16px,4vw,56px)}
+main{flex:1 0 auto}
+
+/* Masthead and footer, as on e-10.net */
+.masthead{padding-top:28px}
+.masthead__row{display:flex;align-items:center;gap:16px}
+.masthead__rule{flex:1 1 40px;height:1px;background:var(--blue)}
+.masthead__name{font-size:26px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.masthead__name:hover{color:var(--ink)}
+.masthead__nav{display:flex;gap:20px;font-family:var(--mono);font-size:12px}
+.masthead__nav a{display:inline-block;padding:14px 0}
+.masthead__nav a[aria-current]{text-decoration-thickness:2px;text-decoration-color:var(--red)}
+.masthead__bar{height:2px;background:var(--blue);margin-top:6px}
+.site-footer{padding:72px 0 28px}
+.fleuron{display:flex;align-items:center;gap:14px}
+.fleuron::before,.fleuron::after{content:"";flex:1 1 0;height:1px;background:var(--blue)}
+.fleuron .glyph{font-size:18px}
+.site-footer__row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 24px;padding-top:6px;font-family:var(--mono);font-size:12px}
+.site-footer__links{display:flex;flex-wrap:wrap;gap:0 20px}
+.site-footer__links a{display:inline-block;padding:14px 0}
+.site-footer__place{color:var(--muted)}
+
+/* The article: a side column (contents, details) and the text column; figures span both and more */
+.post{max-width:calc(var(--side) + var(--gap) + var(--text));margin:0 auto;padding-top:44px}
+.grid{display:grid;grid-template-columns:var(--side) minmax(0,var(--text));column-gap:var(--gap)}
+.grid > *{grid-column:2;min-width:0}
+.grid > .side{grid-column:1}
+.kicker{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.kicker a{display:inline-flex;align-items:center;min-height:32px}
+.kicker .sep{color:var(--line)}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--pill);color:var(--blue);font-family:var(--mono);font-size:11.5px;line-height:1.5;letter-spacing:0;text-transform:none}
+.post h1{margin:18px 0 0;font:400 46px/1.15 var(--tex);color:#111;letter-spacing:-.005em;text-wrap:balance}
+.standfirst{margin:18px 0 0;font:400 21px/1.5 var(--serif);color:var(--body)}
+.head-rule{height:1px;background:var(--blue);margin:34px 0 0;grid-column:1 / -1}
+.meta-row{padding-top:22px}
+.side{display:flex;flex-direction:column;gap:22px}
+.side p:not(.label){margin:4px 0 0;font-size:17px}
+.toc ol{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
+.toc a{display:flex;gap:10px;align-items:baseline;min-height:30px;padding:2px 0;color:var(--ink);text-decoration:none;font-size:16.5px;line-height:1.35}
+.toc a:hover{color:var(--red-dark)}
+.toc .n{flex:0 0 18px;font-family:var(--mono);font-size:11.5px;color:var(--blue)}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:22px 32px;margin:0}
+.meta dt{margin:0}
+.meta dd{margin:8px 0 0;font-size:17px;line-height:1.45}
+.meta dd > span{display:block}
+.meta sup{font-family:var(--mono);font-size:10px;color:var(--blue);margin-left:1px}
+.meta .links a{display:block;width:max-content;font-family:var(--mono);font-size:12.5px;line-height:2;white-space:nowrap}
+.context{margin:22px 0 0;font-size:17px;color:var(--body)}
+
+/* The paper */
+.post-body{padding-top:20px;margin-top:40px;border-top:1px solid var(--line);color:#111;font-family:var(--tex)}
+.post-body > p,.post-body > ul,.post-body > ol,.post-body > blockquote{font-size:20px;line-height:1.6}
+.post-body > p{margin:0;text-align:justify;-webkit-hyphens:auto;hyphens:auto}
+.post-body > p + p{text-indent:1.5em}
+.post-body > p.end::after{content:" \220E";color:var(--red)}
+.post-body h2{margin:1.7em 0 .6em;font:700 24px/1.3 var(--tex);scroll-margin-top:24px}
+.post-body h2 .n{display:inline-block;min-width:1.6em;font:400 14px/1 var(--mono);color:var(--blue);vertical-align:3px}
+.post-body h3{margin:1.4em 0 .5em;font:700 20px/1.3 var(--tex)}
+.post-body h4{margin:1.2em 0 .4em;font:italic 400 20px/1.3 var(--tex)}
+.post-body ul,.post-body ol{margin:.8em 0;padding-left:1.5em}
+.post-body li{margin:.25em 0}
+.post-body blockquote{margin:1em 0;padding-left:1em;border-left:2px solid var(--line)}
+.post-body hr{grid-column:2;border:0;height:1px;background:var(--line-soft);margin:2em 0}
+.post-body a{color:var(--blue)}
+.post-body code{font-family:var(--mono);font-size:.8em;background:var(--code);padding:.1em .3em;border-radius:3px}
+.post-body sup.fn{font-family:var(--mono);font-size:11px;line-height:0}
+.post-body sup.fn a{text-decoration:none;padding:0 1px}
+.math{margin:1em 0;overflow-x:auto;overflow-y:hidden;text-align:center;font-size:20px}
+.math .katex{font-size:1.12em}
+.post-body .imath .katex,.fig figcaption .imath .katex{font-size:1.04em}
+.raw{font-family:var(--mono);font-size:.85em}
+.code{position:relative;margin:1.1em 0}
+.code pre{margin:0;padding:16px 92px 16px 18px;background:var(--code);border-radius:4px;overflow-x:auto;font:400 14px/1.6 var(--mono);color:var(--ink)}
+.code .prompt{color:var(--muted);user-select:none}
+.code button{position:absolute;top:9px;right:10px;min-height:30px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--blue);font:400 11.5px/1 var(--mono);cursor:pointer}
+.code button:hover{border-color:var(--blue)}
+
+/* Figures: numbered, captioned below, wider than the text where they need the room */
+.fig{grid-column:1 / -1;margin:2.4em 0 2.2em;font-family:var(--serif)}
+.fig.wide{justify-self:center;width:min(1200px,calc(100vw - 2 * clamp(16px,4vw,56px)))}
+.fig-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 18px;padding-bottom:10px;margin-bottom:16px;border-bottom:1px solid var(--line-soft)}
+.fig-head .label{font-size:11px}
+.fig-head a.label{text-decoration:none;color:var(--blue);letter-spacing:.08em}
+.fig-head a.label:hover{color:var(--red-dark)}
+.fig figcaption{max-width:var(--text);margin:16px auto 0;font:400 16.5px/1.5 var(--tex);color:var(--body);text-align:left}
+.fig figcaption b{color:#111}
+.widget-box{max-width:clamp(760px,calc((100vh - 240px) * 1.81),1160px);margin:0 auto}
+.demo-frame{position:relative;height:clamp(700px,84vh,860px);border:1px solid var(--line);background:#fff}
+.demo-frame iframe{display:block;width:100%;height:100%;border:0}
+.demo-embed iframe{display:block;width:100%;height:640px;border:0;background:transparent}
+.fig img{margin:0 auto;height:auto}
+
+/* The widget, in this page's type and ink (its regions keep their own colours) */
+.fig .mi-widget{--ink:#161A23;--muted:#5A5F6B;--line:#D9DBE3;--edge:#D9DBE3;--well:#F7F8FB;
+  --font-sans:"Newsreader",Georgia,serif;--font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+.fig .mi-widget .cc-seg__opt{border-radius:0}
+.fig .mi-widget .cc-seg__opt:hover{background:#F7F8FB}
+.fig .mi-widget .cc-seg__opt[aria-pressed="true"]{color:#fff}
+.fig .mi-widget .cc-seg__opt[aria-pressed="true"] .k{color:#C5CAE0}
+.fig .mi-widget .cc-seg__opt .s{font-family:var(--tex)}
+.fig .mi-widget .mi-pulse{stroke:var(--blue)}
+.fig .mi-widget .cc-seg__opt:focus-visible,.fig .mi-widget .mi-handle:focus-visible{outline-color:var(--blue)}
+
+/* Notes */
+.notes{grid-column:2;margin-top:2.4em;padding-top:14px;border-top:1px solid var(--line)}
+.notes ol{margin:10px 0 0;padding-left:1.4em;font:400 16px/1.5 var(--tex);color:var(--body)}
+.notes li{margin:.4em 0;padding-left:.2em}
+.notes li::marker{font-family:var(--mono);font-size:12px;color:var(--blue)}
+.notes a{color:var(--blue)}
+.more-writing{grid-column:2;margin-top:48px;padding-top:6px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;font-family:var(--serif);font-size:17px}
+.more-writing a{display:inline-flex;align-items:center;min-height:44px}
+
+/* Narrow screens: one column, the details above the paper */
+@media (max-width:960px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .grid > *,.grid > .side,.notes,.more-writing,.post-body hr{grid-column:1}
+  .fig{grid-column:1}
+  .meta-row .side{order:2;margin-top:26px;padding-top:14px;border-top:1px solid var(--line-soft)}
+  .toc ol{flex-direction:row;flex-wrap:wrap;gap:0 18px}
+}
+@media (max-width:700px){
+  body{font-size:17px}
+  .masthead{padding-top:18px}
+  .masthead__row{display:grid;grid-template-columns:1fr auto 1fr;column-gap:12px}
+  .masthead__name{grid-row:1;grid-column:2;font-size:24px}
+  .masthead__rule--l{grid-row:1;grid-column:1}
+  .masthead__rule--r{grid-row:1;grid-column:3}
+  .masthead__nav{grid-row:2;grid-column:1 / span 3;justify-self:center;gap:14px;font-size:11px}
+  .masthead__nav a{padding:13px 0}
+  .masthead__bar{margin-top:0}
+  .post{padding-top:24px}
+  .post h1{font-size:32px}
+  .standfirst{font-size:18.5px}
+  .post-body > p,.post-body > ul,.post-body > ol,.post-body > blockquote{font-size:18px;line-height:1.58}
+  .post-body > p{text-align:left;-webkit-hyphens:manual;hyphens:manual}
+  .post-body h2{font-size:21px}
+  .math{font-size:16px}
+  .demo-frame{height:clamp(620px,80vh,760px)}
+  .code pre{font-size:13px}
+}
+
+/* Centred single column (2026-12-01): text, header and notes share one centred measure. Figures are open (no box):
+   a blue rule and a label line on top, the tool itself across the full page width (the masthead's width), and the
+   caption under it on the text measure. */
+:root{--text:700px;--gut:clamp(16px,4vw,56px);--figw:calc(min(1200px,100vw) - 2 * var(--gut))}
+.post{max-width:var(--text)}
+.grid,.grid.meta-row{display:block}
+.head-rule{margin-top:30px}
+.meta-row{display:flex!important;flex-direction:column;gap:26px}
+.meta-row > div{order:1}
+.meta-row .side{order:2;flex-direction:row;flex-wrap:wrap;gap:12px 40px;padding-top:16px;border-top:1px solid var(--line-soft)}
+.meta-row .toc ol{flex-direction:column}
+.meta-row .side > *{flex:1 1 260px}
+.post-body hr,.notes,.more-writing{grid-column:auto}
+.fig,.fig.wide{width:var(--figw);margin:2.8em 0 2.6em calc((100% - var(--figw)) / 2);justify-self:auto}
+.fig-head{margin:0 0 18px;padding:10px 0 0;border-top:1px solid var(--blue);border-bottom:0}
+.fig figcaption{max-width:var(--text);margin:18px auto 0}
+.widget-box{max-width:min(100%,calc((100vh - 200px) * 1.81));margin:0 auto}
+.fig .sr1{margin:0 auto;max-width:none}
+.fig .sr1 .sr1-head{display:none}
+.demo-embed{margin:0}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body class="quiet">
+<a class="skip" href="#main">Skip to content</a>
+<div class="page">
+  <div class="wrap">
+    <header class="masthead">
+      <div class="masthead__row">
+        <span class="masthead__rule masthead__rule--l"></span>
+        <a class="masthead__name" href="/">Ethan Nguyen</a>
+        <span class="masthead__rule masthead__rule--r"></span>
+        <nav class="masthead__nav" aria-label="Primary">
+          <a href="/#research">Research</a>
+          <a href="/blog/" aria-current="page">Writing</a>
+          <a href="/tools/">Tools</a>
+          <a href="/#about">About</a>
+          <a href="https://docs.google.com/document/d/1Yg-dObFKN_EfkT3dJJqFO5eTYOaExlIg_x6iFjj0Zwg/edit">CV</a>
+        </nav>
+      </div>
+      <div class="masthead__bar"></div>
+    </header>
+  </div>
+  <main id="main" class="wrap"><noscript><p>This post is drawn in the browser and needs JavaScript. <a href="/blog/">Back to the writing list</a>.</p></noscript></main>
+  <div class="wrap">
+    <footer class="site-footer">
+      <div class="fleuron" aria-hidden="true"><span class="glyph">&#10086;</span></div>
+      <div class="site-footer__row">
+        <nav class="site-footer__links" aria-label="Elsewhere">
+          <a href="https://scholar.google.com/citations?hl=en&amp;user=MHFb7IIAAAAJ">Google Scholar</a>
+          <a href="https://github.com/ThatE10">GitHub</a>
+          <a href="https://www.linkedin.com/in/that-ethan-nguyen/">LinkedIn</a>
+          <a href="https://www.lesswrong.com/users/thate10">LessWrong</a>
+          <a href="https://docs.google.com/document/d/1Yg-dObFKN_EfkT3dJJqFO5eTYOaExlIg_x6iFjj0Zwg/edit">CV</a>
+        </nav>
+        <span class="site-footer__place">Ethan's Internet Nook · Charlotte, NC</span>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<script type="text/markdown" id="post">
+---
+Title: Localizing Features in Parameter Space
+Authors:
+Ethan Nguyen^1,3
+Logan Riggs^2
+Thomas Dooms^3
+Philipp Kreer^1
+Affiliations:
+1 Pivotal Research
+2 Cambridge Boston Alignment Initiative
+3 Independent
+Topic: Technical AI Safety
+Back: Blog | https://www.pivotal-research.org/blog
+Project: Representation Space Parameter Decomposition | https://www.pivotal-research.org/projects?cohort=2026-q3-ais#a-taxonomy-for-compositional-interpretability-and-hierarchical-concepts
+Fellowship: Q3 2026 AI Safety Fellowship | https://www.pivotal-research.org/fellowships/ai-safety-fellowship
+Published: December 3, 2026
+Description: Supervised representation-space-aware parameter decomposition (sRSPD) finds the low-rank parameter component that computes an isolated behavior; subtracting it erases that behavior.
+Links:
+GitHub repository | https://github.com/ThatE10/rspd/tree/main
+---
+
+# Introduction
+
+Weights control what a model does, yet no one can reshape them deliberately: we mould behavior from the outside, through optimization objectives and reward functions. Supervised representation-space-aware parameter decomposition (sRSPD) finds the low-rank parameter component corresponding to the weights that computes an isolated behavior; subtracting it erases that behavior. Our technique is cheap: a closed-form solve with no gradient steps, it takes less than an hour on one H100 to erase Dutch from Gemma 4 31B. It is supervised: a target set and a retained set choose the behavior. It scales linearly, we isolate over 20 unique concepts from Meta's Muse-Glimmer-30B, for less than $300.
+
+We modify every linear layer.  Take $W$ for the weights of one linear layer, $X$ for its input activations on the target distrubution and $Y$ for the activations on the retained distrubution. sRSPD fits a low-rank $M$ that matches $W$ on $X$ and stays near zero on $Y$, then edits the layer to $W - M$. Drag the point $x$ through the activation space to follow its behavior
+
+```widget
+isolating-component
+caption: The entangled representations sRSPD targets. Drag $x$ around either space: $Wx$ is where the original weight $W$ maps it, $Mx$ is the erased component of $W$ (what the edit removes), and $W_{new}x$ is where the new weight $W_{new} = W - M$, which removes the behavior, maps it. $X$ (red) is the erased data: once it is erased, $W_{new}$ maps it to 0. $Y$ (green) is the retained data; how much of the overlap between $X$ and $Y$ goes to 0 depends on the scale of $\mu$. $Z$ is a set the edit never targets, shown to demonstrate the precision of the technique.
+```
+
+sRSPD comes from parameter decomposition, which represents weights as low-rank components tied to behavior: the idea was introduced as Attribution-based Parameter Decomposition<footnote>Dan Braun, Lucius Bushnaq, Stefan Heimersheim, Jake Mendel and Lee Sharkey (2025). [Interpretability in Parameter Space: Minimizing Mechanistic Description Length with Attribution-based Parameter Decomposition](https://arxiv.org/abs/2501.14926). arXiv:2501.14926.</footnote> and made scalable by Stochastic Parameter Decomposition<footnote>Lucius Bushnaq, Dan Braun and Lee Sharkey (2025). [Stochastic Parameter Decomposition](https://arxiv.org/abs/2506.20790). arXiv:2506.20790.</footnote>. sRSPD adds supervision and fits each component from the activations it acts on, which makes the fit a closed-form solve.
+
+We evaluate Erasure as a test for localization.  If sRSPD has found the components behind a feature, subtracting the components will remove the feature and leave the retained behavior intact. Our [LessWrong explainer](https://www.lesswrong.com/posts/Rff49ZcDsSFsf8JXP) compares sRSPD with other state of the art erasure methods.
+
+We take a fully functional model, Muse-Glimmer-30B, and modify it to completely forget a wide variety of concepts and tasks. In the demo below, we showcase 20 unique erasure knobs. Play with the live chat interface, running for a limited time, to see what happens when Glimmer can no longer speak English or know what love is.
+
+```demo
+capability-console
+title: Live demo
+caption: Meta's Muse-Glimmer-30B modified with 20 different knobs. Pick a task, then click the cloud and lower a knob to see how the model's answer and its test results change. We tried to keep the knobs from intersecting with each other. The model weight adapters are available on [Hugging Face](https://huggingface.co/thate10/muse-glimmer-30b-srspd-knobs).
+```
+
+# Low-rank data needs only a low-rank edit
+
+Data has structure, so the weights that act on it do too; this is the Manifold Representation Hypothesis<footnote>Joshua Engels, Eric J. Michaud, Isaac Liao, Wes Gurnee, and Max Tegmark (2024). [Not All Language Model Features Are One-Dimensionally Linear](https://arxiv.org/abs/2405.14860). arXiv:2405.14860.</footnote>. If the activations $X$ have low rank, so does $WX$, whatever the rank of $W$:
+
+$$
+\operatorname{rank}(WX) \le \min(\operatorname{rank}(W), \operatorname{rank}(X))
+$$
+
+A low-rank matrix $M$ can therefore reproduce everything $W$ does to $X$.
+
+Concept erasure removes one concept and keeps the rest. It assumes the target set spans a subspace the retained set does not, so the edit should act only on the part of $X$ that lies outside $Y$. sRSPD finds that part with one objective:
+
+$$
+\min_{M}\; \underbrace{\lVert WX - MX \rVert_F^2}_{\text{target reconstruction}} \;+\; \underbrace{\mu \lVert MY \rVert_F^2}_{\text{retained-set suppression}} \;+\; \underbrace{\lambda \operatorname{rank}(M)}_{\text{component complexity}}
+$$
+
+$M$ matches $W$ on $X$, stays near zero on $Y$, and keeps low rank. The edited weights are
+
+$$
+W_{\text{new}} = W - M
+$$
+
+The solve takes one pass over the activations and no gradient steps. On one H100, a five-value sweep of μ on Gemma-4 31B cost $4.25, less than one benchmark evaluation of the edited model.
+
+This is part one of three: part two the unsupervised technique and part three our evaluations on RL. To try sRSPD now, install the package:
+
+```bash
+pip install rspd
+```
+
+To follow the work, see our [GitHub repository](https://github.com/ThatE10/rspd/tree/main) and [Twitter](https://x.com/thatethannguyen).
+
+# Acknowledgments
+
+Special thanks to everyone who has helped me along the way and supported this research. Thank you to Pivotal Research for providing fiscal sponsorship and the compute necessary to perform these experiments. Thank you to Philipp for his excellent mentorship and perseverance, thank you to Thomas Dooms for pushing me to extend and scale sRSPD, and special thanks to Logan for his guidance on evaluation and next steps. Thank you to MATS Research for hosting me during November.
+</script>
+
+<template id="widget-isolating-component">
+<div class="sr1-wrap">
+<style>
+/* Figure 1 widget. Every rule is scoped to .sr1; colours and fonts fall back to the site's own tokens. */
+.sr1{
+  --sr1-ink:var(--ink,#161A23); --sr1-muted:var(--muted,#5A5F6B); --sr1-blue:var(--blue,#263A9A);
+  --sr1-line:var(--line,#D9DBE3); --sr1-pill:var(--pill,#EEF0F8); --sr1-hover:var(--red-dark,#B5321F);
+  --sr1-x:var(--red,#D9412B); --sr1-y:#2F9461; --sr1-z:#D9A514; --sr1-zfill:var(--yellow,#F2C94C); --sr1-ztext:#9A7407;
+  --sr1-mono:var(--mono,"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);
+  --sr1-tex:var(--tex,"Latin Modern","Computer Modern Serif",Georgia,serif);
+  margin:28px auto;max-width:780px;color:var(--sr1-ink);font-family:var(--sr1-mono);font-style:normal;text-indent:0;text-align:left;hyphens:manual;-webkit-hyphens:manual;
+}
+.sr1 *{box-sizing:border-box}
+.sr1 .sr1-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-top:10px;border-top:1px solid var(--sr1-blue);
+  font-size:12px;line-height:1.5;letter-spacing:.1em;text-transform:uppercase;color:var(--sr1-muted)}
+.sr1 .sr1-head span:last-child{letter-spacing:.02em;text-transform:none;text-align:right}
+.sr1 .sr1-stage{margin-top:4px}
+.sr1 svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.sr1 svg text{font-family:var(--sr1-mono);font-size:11px;fill:var(--sr1-muted)}
+.sr1 .sr1-cx{--c:var(--sr1-x)} .sr1 .sr1-cy{--c:var(--sr1-y)} .sr1 .sr1-cz{--c:var(--sr1-z)}
+.sr1 .sr1-ambfill{fill:var(--sr1-pill)}
+.sr1 .sr1-qedge{fill:none;stroke:#C5CAE0;stroke-width:1}
+.sr1 .sr1-ghost{fill:none;stroke:var(--c);stroke-opacity:.55;stroke-width:1;stroke-dasharray:3 4}
+.sr1 .sr1-fill{fill:var(--c);fill-opacity:.26;stroke:var(--c);stroke-width:1.6}
+.sr1 .sr1-zfill{fill:var(--sr1-zfill);fill-opacity:.55}
+.sr1 .sr1-edge{fill:none;stroke:var(--c);stroke-width:1.6}
+.sr1 .sr1-lr,.sr1 .sr1-lg{fill:var(--c);stroke:none}
+.sr1 .sr1-space{cursor:crosshair}
+.sr1 text.sr1-letter{font-family:var(--sr1-tex);font-style:italic;font-size:19px;text-anchor:middle;fill:var(--c);paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.sr1 text.sr1-letter.sr1-cz{fill:var(--sr1-ztext)}
+.sr1 text.sr1-cap{text-anchor:middle;letter-spacing:.08em;text-transform:uppercase;font-size:10.5px}
+.sr1 .sr1-origin{fill:#fff;stroke:var(--sr1-ink);stroke-width:1.2}
+.sr1 text.sr1-zero{fill:var(--sr1-ink);font-size:12px;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.sr1 .sr1-hit{fill:#fff;fill-opacity:0;touch-action:none;cursor:grab}
+.sr1 .sr1-hit:active{cursor:grabbing}
+.sr1 .sr1-hbox{fill:#fff;stroke:var(--sr1-ink);stroke-width:2;pointer-events:none}
+.sr1 .sr1-hdot{fill:var(--sr1-ink);pointer-events:none}
+.sr1 .sr1-halo{fill:var(--sr1-blue);fill-opacity:.13;pointer-events:none;transition:fill-opacity .15s linear}
+.sr1 .sr1-ih:hover .sr1-halo,.sr1 .sr1-oh:hover .sr1-halo{fill-opacity:.28}
+.sr1 .sr1-cue{pointer-events:none;transition:opacity .25s linear}
+.sr1.is-taken .sr1-cue{opacity:0}
+.sr1 .sr1-bub{fill:var(--sr1-blue);stroke:#fff;stroke-width:2}
+.sr1 .sr1-tail{fill:var(--sr1-blue);stroke:none}
+.sr1 text.sr1-bubt{fill:#fff;font-size:11px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;text-anchor:middle}
+.sr1 .sr1-ih:focus,.sr1 .sr1-oh:focus{outline:none}
+.sr1 .sr1-ih:focus-visible .sr1-hbox,.sr1 .sr1-oh:focus-visible .sr1-hbox{stroke:var(--sr1-blue);stroke-width:3}
+.sr1 .sr1-pm{fill:var(--sr1-ink);pointer-events:none}
+.sr1 .sr1-pm.is-m,.sr1 .sr1-m2{fill:var(--sr1-x)}
+.sr1 .sr1-m2{pointer-events:none}
+.sr1 .sr1-pulse rect{fill:none;stroke:var(--sr1-blue);stroke-width:1.5;transform-box:fill-box;transform-origin:center;animation:sr1-pulse 1.8s ease-out 3 both}
+.sr1.is-taken .sr1-pulse{display:none}
+@keyframes sr1-pulse{from{transform:scale(1);opacity:.9}to{transform:scale(2.6);opacity:0}}
+.sr1 .sr1-arcp{fill:none;stroke:var(--sr1-ink);stroke-width:1.3;stroke-opacity:.6;stroke-linecap:round}
+.sr1 .sr1-arch{fill:var(--sr1-ink);fill-opacity:.7}
+.sr1 .sr1-arc.is-m .sr1-arcp{stroke:var(--sr1-x);stroke-opacity:.85}
+.sr1 .sr1-arc.is-m .sr1-arch{fill:var(--sr1-x);fill-opacity:.9}
+.sr1 .sr1-arc.is-zero .sr1-arcp{stroke-dasharray:3 4}
+.sr1 text.sr1-math{font-family:var(--sr1-tex);font-size:16px;fill:var(--sr1-ink);paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.sr1 text.sr1-math .sr1-i{font-style:italic}
+.sr1 text.sr1-math .sr1-sub{font-size:10.5px}
+.sr1 text.sr1-math .sr1-red{fill:var(--sr1-x)}
+.sr1 svg path{fill:none}
+.sr1 text.sr1-num{font-size:10.5px;text-anchor:end;font-variant-numeric:tabular-nums}
+.sr1 text.sr1-xnum{font-size:11px;text-anchor:middle}
+.sr1 text.sr1-dots{font-size:12px;text-anchor:middle;fill:var(--sr1-ink)}
+.sr1 .sr1-brk{fill:none;stroke:var(--sr1-ink);stroke-width:1.3}
+.sr1 .sr1-vbg{fill:#fff;fill-opacity:.93}
+
+.sr1 .sr1-ctl{display:grid;grid-template-columns:auto minmax(178px,auto) auto auto;justify-content:center;align-items:center;gap:8px 12px;margin:12px 0 0}
+.sr1 .sr1-ctl .sr1-btn{grid-row:2}
+.sr1 .sr1-ctl .sr1-knob{grid-row:1;grid-column:2}
+/* the three steps are raised, numbered buttons: filled with the blue once pressed */
+.sr1 .sr1-btn{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:0 20px 0 14px;margin:0;
+  border:1.5px solid var(--sr1-blue);border-radius:999px;background:#fff;color:var(--sr1-blue);
+  font:500 12.5px/1 var(--sr1-mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;
+  box-shadow:0 2px 0 rgba(38,58,154,.30),0 8px 16px -10px rgba(38,58,154,.55);
+  transition:background .15s linear,color .15s linear,box-shadow .15s linear,transform .12s ease}
+.sr1 .sr1-btn:hover{background:var(--sr1-pill);transform:translateY(-1px);box-shadow:0 3px 0 rgba(38,58,154,.30),0 12px 18px -10px rgba(38,58,154,.6)}
+.sr1 .sr1-btn:active{transform:translateY(2px);box-shadow:0 0 0 rgba(38,58,154,0)}
+.sr1 .sr1-btn[aria-pressed="true"]{background:var(--sr1-blue);border-color:var(--sr1-blue);color:#fff;box-shadow:0 2px 0 #18246B}
+.sr1 .sr1-btn[aria-pressed="true"]:hover{background:#2D45B5}
+.sr1 .sr1-n{flex:none;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;font:500 11px/1 var(--sr1-mono);letter-spacing:0}
+.sr1 .sr1-btn[aria-pressed="true"] .sr1-n{background:#fff;border-color:#fff;color:var(--sr1-blue)}
+.sr1 .sr1-btn:focus-visible,.sr1 .sr1-knob input:focus-visible{outline:2px solid var(--sr1-blue);outline-offset:3px}
+.sr1 .sr1-reset{padding:0 18px 0 14px;gap:8px}
+.sr1 .sr1-reset svg{width:17px;height:17px;overflow:visible}
+.sr1 .sr1-reset path{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sr1 .sr1-dis{display:flex;flex-direction:column;gap:6px;min-width:178px}
+.sr1 .sr1-knob{display:flex;align-items:center;gap:8px;padding:0 6px;font-size:12px;line-height:18px;color:var(--sr1-ink);font-variant-numeric:tabular-nums}
+.sr1 .sr1-knob i{font-family:var(--sr1-tex);font-size:16px}
+.sr1 .sr1-knob output{flex:none;min-width:8.2ch}
+.sr1 .sr1-knob.is-idle output{color:var(--sr1-muted)}
+.sr1 .sr1-knob input{flex:1 1 0;min-width:0;height:26px;margin:0;background:transparent;appearance:none;-webkit-appearance:none;cursor:pointer;--p:0%}
+.sr1 .sr1-knob input::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,var(--sr1-blue) var(--p),var(--sr1-line) var(--p));border-radius:2px}
+.sr1 .sr1-knob input::-moz-range-track{height:4px;background:var(--sr1-line);border-radius:2px}
+.sr1 .sr1-knob input::-moz-range-progress{height:4px;background:var(--sr1-blue);border-radius:2px}
+.sr1 .sr1-knob input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;background:#fff;border:2px solid var(--sr1-blue);box-shadow:0 2px 5px rgba(38,58,154,.3)}
+.sr1 .sr1-knob input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--sr1-blue);box-shadow:0 2px 5px rgba(38,58,154,.3)}
+.sr1 .sr1-knob:not(.is-idle) input::-webkit-slider-thumb{background:var(--sr1-blue)}
+.sr1 .sr1-knob:not(.is-idle) input::-moz-range-thumb{background:var(--sr1-blue)}
+
+.sr1 .sr1-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin:14px 0 0;padding:10px 0 0;border-top:1px solid var(--sr1-line);list-style:none;font-size:11.5px;line-height:18px;color:var(--sr1-muted)}
+.sr1 .sr1-legend li{display:flex;align-items:center;gap:7px;margin:0}
+.sr1 .sr1-legend i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c)}
+.sr1 .sr1-legend i.sr1-sq{border-radius:0;background:var(--sr1-pill);box-shadow:inset 0 0 0 1px #C5CAE0}
+.sr1 .sr1-legend i.sr1-dash{width:18px;height:0;border-radius:0;background:none;border-top:1.5px dashed var(--sr1-muted)}
+.sr1 .sr1-legend em{font-family:var(--sr1-tex);font-size:15px;color:var(--sr1-ink)}
+.sr1 .sr1-caption{margin:10px 0 0;font-size:12px;line-height:1.55;color:var(--sr1-muted);text-align:left}
+.sr1 .sr1-caption b{font-weight:400;color:var(--sr1-ink)}
+.sr1 .sr1-caption i{font-family:var(--sr1-tex);font-size:15px;color:var(--sr1-ink)}
+.sr1 .sr1-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+@media (max-width:520px){
+  .sr1 .sr1-ctl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+  .sr1 .sr1-ctl .sr1-knob{order:-1;flex:1 0 100%}
+  .sr1 .sr1-btn{padding:0 12px 0 9px;gap:6px;font-size:11.5px;letter-spacing:.06em}
+  .sr1 .sr1-n{width:18px;height:18px;font-size:10px}
+}
+@media (prefers-reduced-motion:reduce){.sr1 .sr1-pulse rect{animation:none}.sr1 .sr1-btn,.sr1 .sr1-cue,.sr1 .sr1-halo{transition:none}}
+</style>
+<figure id="srspd-figure-1" data-srspd-figure1></figure>
+</div>
+</template>
+<script>
+window.__widgets = {'isolating-component': function (root) {
+'use strict';
+/* Toy model behind Figure 1. Every number the figure shows is computed here.
+   - The picture is a chart of an activation space. Internally a point is held as sixteen numbers: five pairs,
+     one pair for each part of the picture (X outside Y, the overlap, Y outside X, Z, elsewhere), and six more
+     that only a point outside the regions uses. The six coordinates shown beside x, and the six shown beside
+     its image, are linear readouts of those numbers (SHOW_IN and SHOW_OUT below).
+   - W is a fixed 16 x 16 weight. The component is the closed form
+       M = argmin ||WX - MX||^2 + mu ||MY||^2 = W G_X (G_X + mu G_Y)^+ ,
+     solved on toy data sampled from the X and Y regions. The edit is W_new = W - M. */
+function sr1Model(){
+  'use strict';
+  var A=[0.25881904510252074,-0.9659258262890683,0.6375110453507851,0.1708205697676637];
+  var E={Q:{cx:0,cy:0,rx:165,ry:120,rot:0},X:{cx:19,cy:-54,rx:90,ry:34,rot:10},
+         Y:{cx:-15,cy:11,rx:97.5,ry:31.5,rot:-45},Z:{cx:88,cy:52,rx:40,ry:25,rot:20}};
+  var O={x:-118,y:-30}, UNIT=100, BAND=0.16, NP=10, NF=6, N=NP+NF, STEP=6;
+
+  function inE(p,e){
+    var t=e.rot*Math.PI/180,dx=p.x-e.cx,dy=p.y-e.cy,
+        u=(dx*Math.cos(t)+dy*Math.sin(t))/e.rx,v=(-dx*Math.sin(t)+dy*Math.cos(t))/e.ry;
+    return {r:Math.sqrt(u*u+v*v),in:u*u+v*v<=1};
+  }
+  function smooth(t){t=t<0?0:t>1?1:t;return t*t*(3-2*t);}
+  function soft(p,e){return 1-smooth((inE(p,e).r-(1-BAND))/(2*BAND));}
+  /* memberships of the five parts; they always sum to one */
+  function members(p){
+    var a=soft(p,E.X),b=soft(p,E.Y),c=soft(p,E.Z);
+    return [a*(1-b),a*b,(1-a)*b,(1-a)*(1-b)*c,(1-a)*(1-b)*(1-c)];
+  }
+  function coords(p){return [(p.x-O.x)/UNIT,(p.y-O.y)/UNIT];}
+
+  /* Outside the regions a point uses six further coordinates. Each one answers to a range of directions
+     from the origin and is exactly zero elsewhere, so the column is sparse there too; every one of them
+     grows with the distance from the origin, so all are zero at the origin. */
+  var LOBE=[{phi:0,amp:0.55},{phi:70,amp:-0.50,half:66},{phi:-35,amp:0.45},{phi:180,amp:0.40,half:85},{phi:35,amp:-0.50},{phi:-70,amp:0.50,half:66}],HALF=55;
+  function lobes(u){
+    var r=Math.sqrt(u[0]*u[0]+u[1]*u[1]),th=Math.atan2(u[1],u[0])*180/Math.PI,b=[],i,d;
+    for(i=0;i<NF;i++){d=th-LOBE[i].phi;d=((d+180)%360+360)%360-180;d/=(LOBE[i].half||HALF);b.push(Math.abs(d)>=1?0:(1-d*d)*(1-d*d));}
+    return {r:r,b:b};
+  }
+  /* the activation of a point of the picture; zero at the origin O */
+  function activation(p){
+    var u=coords(p),m=members(p),x=[],k,lo=lobes(u);
+    for(k=0;k<5;k++){x.push(m[k]*u[0],m[k]*u[1]);}
+    for(k=0;k<NF;k++)x.push(m[4]*LOBE[k].amp*lo.r*lo.b[k]);
+    return {x:x,m:m,u:u,lobe:lo.b};
+  }
+  function mapA(p){return {x:A[0]*p.x+A[2]*p.y,y:A[1]*p.x+A[3]*p.y};}
+  function invA(q){var d=A[0]*A[3]-A[2]*A[1];return {x:(A[3]*q.x-A[2]*q.y)/d,y:(-A[1]*q.x+A[0]*q.y)/d};}
+
+  function zeros(r,c){var m=[],i,j;for(i=0;i<r;i++){m.push([]);for(j=0;j<c;j++)m[i].push(0);}return m;}
+  function mul(P,Q){var r=P.length,c=Q[0].length,n=Q.length,R=zeros(r,c),i,j,k,s;
+    for(i=0;i<r;i++)for(j=0;j<c;j++){s=0;for(k=0;k<n;k++)s+=P[i][k]*Q[k][j];R[i][j]=s;}return R;}
+  function apply(T,x){var o=[],i,j,s;for(i=0;i<T.length;i++){s=0;for(j=0;j<x.length;j++)s+=T[i][j]*x[j];o.push(s);}return o;}
+  function sub(P,Q){return P.map(function(r,i){return r.map(function(v,j){return v-Q[i][j];});});}
+  function lerp(P,Q,t){return P.map(function(r,i){return r.map(function(v,j){return v+(Q[i][j]-v)*t;});});}
+
+  /* The weight. Each pair is carried across by the same 2 x 2 map, into the matching pair of the output;
+     the six outside coordinates are carried to the six outside coordinates of the output, reordered and rescaled. */
+  var PERM=[2,3,4,5,0,1],SCALE=[0.8,-1.1,0.7,1.2,-0.9,0.6];
+  var W=zeros(N,N),k;
+  for(k=0;k<5;k++){W[2*k][2*k]=A[0];W[2*k][2*k+1]=A[2];W[2*k+1][2*k]=A[1];W[2*k+1][2*k+1]=A[3];}
+  for(k=0;k<NF;k++)W[NP+k][NP+PERM[k]]=SCALE[k];
+  /* where an output lands in the picture: the sum of its five pairs */
+  function pos(y){var a=0,b=0,k;for(k=0;k<5;k++){a+=y[2*k];b+=y[2*k+1];}return [a,b];}
+
+  /* toy data: a grid over the picture; a point inside X is a target sample, inside Y a retained sample */
+  var GX=zeros(N,N),GY=zeros(N,N),nX=0,nY=0;
+  (function(){
+    var x,y,p,ix,iy,u,b,v,i,j;
+    for(x=-165;x<=165;x+=STEP)for(y=-120;y<=120;y+=STEP){
+      p={x:x,y:y};ix=inE(p,E.X).in;iy=inE(p,E.Y).in;if(!ix&&!iy)continue;
+      u=coords(p);b=ix&&iy?1:ix?0:2;v=[];for(i=0;i<N;i++)v.push(0);v[2*b]=u[0];v[2*b+1]=u[1];
+      for(i=0;i<N;i++)for(j=0;j<N;j++){if(ix)GX[i][j]+=v[i]*v[j];if(iy)GY[i][j]+=v[i]*v[j];}
+      if(ix)nX++;if(iy)nY++;
+    }
+  })();
+
+  /* eigenvalues and eigenvectors of a symmetric matrix, by Jacobi rotations */
+  function eigSym(S){
+    var n=S.length,a=S.map(function(r){return r.slice();}),V=zeros(n,n),i,p,q,sw,off,th,t,c,s,x1,x2,val=[];
+    for(i=0;i<n;i++)V[i][i]=1;
+    for(sw=0;sw<80;sw++){
+      off=0;for(p=0;p<n-1;p++)for(q=p+1;q<n;q++)off+=a[p][q]*a[p][q];
+      if(off<1e-26)break;
+      for(p=0;p<n-1;p++)for(q=p+1;q<n;q++){
+        if(Math.abs(a[p][q])<1e-300)continue;
+        th=(a[q][q]-a[p][p])/(2*a[p][q]);
+        t=(th>=0?1:-1)/(Math.abs(th)+Math.sqrt(th*th+1));c=1/Math.sqrt(t*t+1);s=t*c;
+        for(i=0;i<n;i++){x1=a[i][p];x2=a[i][q];a[i][p]=c*x1-s*x2;a[i][q]=s*x1+c*x2;}
+        for(i=0;i<n;i++){x1=a[p][i];x2=a[q][i];a[p][i]=c*x1-s*x2;a[q][i]=s*x1+c*x2;}
+        for(i=0;i<n;i++){x1=V[i][p];x2=V[i][q];V[i][p]=c*x1-s*x2;V[i][q]=s*x1+c*x2;}
+      }
+    }
+    for(i=0;i<n;i++)val.push(a[i][i]);
+    return {val:val,vec:V};
+  }
+  /* pseudo-inverse of a symmetric matrix */
+  function pinvSym(S){
+    var n=S.length,e=eigSym(S),top=0,R=zeros(n,n),i,j,k2;
+    for(i=0;i<n;i++)top=Math.max(top,Math.abs(e.val[i]));
+    for(k2=0;k2<n;k2++){if(e.val[k2]<=top*1e-10)continue;
+      for(i=0;i<n;i++)for(j=0;j<n;j++)R[i][j]+=e.vec[i][k2]*e.vec[j][k2]/e.val[k2];}
+    return R;
+  }
+  /* the component, in closed form */
+  function solveM(mu){
+    var G=GX.map(function(r,i){return r.map(function(v,j){return v+mu*GY[i][j];});});
+    return mul(mul(W,GX),pinvSym(G));
+  }
+  /* how much of each part a map T carries, as a multiple of what W does there */
+  function gains(T){
+    var den=A[0]*A[0]+A[1]*A[1]+A[2]*A[2]+A[3]*A[3],g=[],k;
+    for(k=0;k<5;k++)g.push((T[2*k][2*k]*A[0]+T[2*k][2*k+1]*A[2]+T[2*k+1][2*k]*A[1]+T[2*k+1][2*k+1]*A[3])/den);
+    return g;
+  }
+
+  /* The six coordinates shown beside x, and the six shown beside its image; both spaces have further
+     coordinates that are not shown. Rows one and two are used by X, row three by X and Y together, rows three
+     to five by Y, row six by Z, and a point outside the regions uses some of the six, depending on where it is.
+     Each row is a linear readout, so the numbers are coordinates of the same vectors the maps act on
+     (tools/test_model.js builds the remaining coordinates and checks that the closed form gives the same outputs). */
+  var SHOW_IN=zeros(6,N),SHOW_OUT=zeros(6,N);
+  (function(){
+    function put(S,row,part,v){S[row][2*part]=v[0];S[row][2*part+1]=v[1];}
+    var X1=[0.40,0.10],X2=[-0.12,0.55],Y3=[0.42,0.12],Y4=[0.30,0.34],Y5=[-0.20,-0.42],Z6=[0.24,0.10],
+        P1=[-0.073,-0.414],P2=[-0.193,0.230],P3=[0.433,-0.250],P4=[0.154,-0.423],P5=[-0.700,0.000],P6=[0.788,0.139],i;
+    put(SHOW_IN,0,0,X1);put(SHOW_IN,0,1,X1);put(SHOW_IN,1,0,X2);put(SHOW_IN,1,1,X2);put(SHOW_IN,2,1,Y3);put(SHOW_IN,2,2,Y3);
+    put(SHOW_IN,3,2,Y4);put(SHOW_IN,4,2,Y5);put(SHOW_IN,5,3,Z6);
+    put(SHOW_OUT,0,0,P1);put(SHOW_OUT,0,1,P1);put(SHOW_OUT,1,0,P2);put(SHOW_OUT,1,1,P2);put(SHOW_OUT,2,1,P3);put(SHOW_OUT,2,2,P3);
+    put(SHOW_OUT,3,2,P4);put(SHOW_OUT,4,2,P5);put(SHOW_OUT,5,3,P6);
+    for(i=0;i<NF;i++){SHOW_IN[i][NP+i]=1;SHOW_OUT[i][NP+i]=1;}
+  })();
+  function shownIn(x){return apply(SHOW_IN,x);}
+  function shownOut(y){return apply(SHOW_OUT,y);}
+
+  return {A:A,E:E,O:O,UNIT:UNIT,N:N,NP:NP,NF:NF,W:W,GX:GX,GY:GY,nX:nX,nY:nY,PERM:PERM,inE:inE,members:members,coords:coords,
+          activation:activation,mapA:mapA,invA:invA,apply:apply,sub:sub,lerp:lerp,mul:mul,solveM:solveM,gains:gains,pos:pos,
+          SHOW_IN:SHOW_IN,SHOW_OUT:SHOW_OUT,shownIn:shownIn,shownOut:shownOut,eigSym:eigSym,pinvSym:pinvSym,zeros:zeros};
+}
+var MD=sr1Model(),A=MD.A,E=MD.E,O=MD.O,UNIT=MD.UNIT,AO=MD.mapA(O);
+var FILL=0.26,STRONG=0.62;
+/* two drawings of the same figure: side by side, and stacked for narrow columns */
+var LAY={wide:{w:780,h:384,S:0.9,IN:{x:180,y:198},OUT:{x:606,y:198},cin:[180,334],cout:[606,370]},
+         tall:{w:400,h:654,S:0.9,IN:{x:200,y:150},OUT:{x:200,y:468},cin:[200,286],cout:[200,640]}};
+/* where x starts: inside X and outside Y, so the first press of Erase shows X being sent to 0.
+   (Until 2026-12-03 x also toured six places by itself until it was touched; it now stays where it is.) */
+var START=[75,-45];
+var PART=['X outside Y','both X and Y','Y outside X','Z','none of X, Y and Z'];
+var uid=0;
+
+function ell(e,cls,extra){return '<ellipse'+(cls?' class="'+cls+'"':'')+' cx="'+e.cx+'" cy="'+e.cy+'" rx="'+e.rx+'" ry="'+e.ry+'" transform="rotate('+e.rot+' '+e.cx+' '+e.cy+')" vector-effect="non-scaling-stroke"'+(extra?' '+extra:'')+'/>';}
+function c01(v){return v<0?0:v>1?1:v;}
+function ease(u){return u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;}
+function fmt(v){var s=Math.abs(v).toFixed(2);return (v<0&&s!=='0.00'?'−':'+')+s;}
+function f1(v){return v.toFixed(1);}
+function tr(p){return 'translate('+p.x.toFixed(2)+' '+p.y.toFixed(2)+')';}
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+function muOf(s){return Math.pow(10,-2+4*s);}
+function muText(mu){return mu===0?'0':mu<1?mu.toFixed(2):mu<10?mu.toFixed(1):mu.toFixed(0);}
+
+/* one space: the background, the dashed outlines, and the four parts of the regions */
+function space(id){
+  var big='x="-400" y="-400" width="800" height="800"',blk='fill="#000"';
+  function mask(n,inner){return '<mask id="'+id+n+'" maskUnits="userSpaceOnUse" '+big+'><rect '+big+' fill="#fff"/>'+inner+'</mask>';}
+  return '<defs>'+mask('nY',ell(E.Y,'',blk))+mask('nX',ell(E.X,'',blk))+mask('nR',ell(E.X,'',blk)+ell(E.Y,'',blk)+ell(E.Z,'',blk))+
+    '<clipPath id="'+id+'iX">'+ell(E.X)+'</clipPath><clipPath id="'+id+'iY">'+ell(E.Y)+'</clipPath></defs>'+
+    '<g class="sr1-amb" mask="url(#'+id+'nR)">'+ell(E.Q,'sr1-ambfill')+'</g>'+ell(E.Q,'sr1-qedge')+
+    '<g class="sr1-cx">'+ell(E.X,'sr1-ghost')+'</g><g class="sr1-cy">'+ell(E.Y,'sr1-ghost')+'</g><g class="sr1-cz">'+ell(E.Z,'sr1-ghost')+'</g>'+
+    '<g class="sr1-pc sr1-cz" data-pc="Z">'+ell(E.Z,'sr1-fill sr1-zfill')+'</g>'+
+    '<g class="sr1-pc" data-pc="Yo"><g class="sr1-cy" mask="url(#'+id+'nX)">'+ell(E.Y,'sr1-fill')+'</g>'+
+      '<g class="sr1-cy sr1-arcg" clip-path="url(#'+id+'iY)">'+ell(E.X,'sr1-edge')+'</g></g>'+
+    '<g class="sr1-pc" data-pc="L"><g class="sr1-cx" clip-path="url(#'+id+'iY)">'+ell(E.X,'sr1-lr')+ell(E.X,'sr1-edge sr1-xr')+'</g>'+
+      '<g class="sr1-cy" clip-path="url(#'+id+'iX)">'+ell(E.Y,'sr1-lg')+ell(E.Y,'sr1-edge')+'</g></g>'+
+    '<g class="sr1-pc" data-pc="Xo"><g class="sr1-cx" mask="url(#'+id+'nY)">'+ell(E.X,'sr1-fill')+'</g>'+
+      '<g class="sr1-cx sr1-arcr" clip-path="url(#'+id+'iX)">'+ell(E.Y,'sr1-edge')+'</g></g>';
+}
+var NAME={W:'<tspan class="sr1-i">Wx</tspan>',M:'<tspan class="sr1-i sr1-red">Mx</tspan>',
+          N:'<tspan class="sr1-i">W</tspan><tspan class="sr1-sub" dy="3.5">new</tspan><tspan class="sr1-i" dy="-3.5"> x</tspan>',Z:'0'};
+var NAMEW={W:19,M:20,N:42,Z:8},EQW=19;
+
+function mount(root,opt){
+  opt=opt||{};
+  var id='sr1'+(++uid),L=null,layoutName=null,el={};
+  var reduce=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var st={stage:'W',s:1,sNow:0,p:{x:START[0],y:START[1]},taken:false,colRight:false,T:MD.W,M:null,
+          par:{g:[1,1,1,1,1],lr:1,lb:0,xr:1},tw:null,sw:null,said:'',view:null};
+
+  root.classList.add('sr1');
+  root.innerHTML=
+    '<div class="sr1-head"><span>Figure 1</span><span>Drag either square</span></div>'+
+    '<div class="sr1-stage"></div>'+
+    '<div class="sr1-ctl" role="group" aria-label="Stages of the edit">'+
+      '<button type="button" class="sr1-btn" data-stage="isolate" aria-pressed="false" title="Step 1: show M, the component that computes X"><span class="sr1-n" aria-hidden="true">1</span>Isolate</button>'+
+      '<button type="button" class="sr1-btn" data-stage="disentangle" aria-pressed="false" title="Step 2: raise μ so M lets go of what X shares with Y"><span class="sr1-n" aria-hidden="true">2</span>Disentangle</button>'+
+      '<label class="sr1-knob is-idle" title="μ: how strongly the edit protects Y. Drag to try it."><output><i>μ</i> = 0</output><input type="range" min="0" max="1" step="0.005" value="0" aria-label="mu, the weight on the retained set"></label>'+
+      '<button type="button" class="sr1-btn" data-stage="erase" aria-pressed="false" title="Step 3: subtract M, so the new weight is W − M"><span class="sr1-n" aria-hidden="true">3</span>Erase</button>'+
+      '<button type="button" class="sr1-btn sr1-reset" data-stage="W" aria-label="Reset to the original weight" title="Back to the original weight W"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 10a6.5 6.5 0 1 1-2.2-4.9"/><path d="M16.8 2.6v3.6h-3.6"/></svg><span>Reset</span></button>'+
+    '</div>'+
+    '<ul class="sr1-legend">'+
+      '<li class="sr1-cx"><i></i><span><em>X</em> target</span></li>'+
+      '<li class="sr1-cy"><i></i><span><em>Y</em> retained</span></li>'+
+      '<li style="--c:var(--sr1-zfill)"><i></i><span><em>Z</em> never shown to the solver</span></li>'+
+      '<li><i class="sr1-sq"></i><span>everything else</span></li>'+
+      '<li><i class="sr1-dash"></i><span>sent to 0</span></li></ul>'+
+    (opt.caption===false?'':'<figcaption class="sr1-caption"><b>Figure 1.</b> '+(opt.caption||
+      'Drag either square. <b>Isolate</b>: the component <i>M</i> that computes <i>X</i>. <b>Disentangle</b>: raising <i>\u03bc</i> makes <i>M</i> release what <i>X</i> shares with <i>Y</i>. '+
+      '<b>Erase</b>: <i>W</i> \u2212 <i>M</i> sends <i>X</i> outside <i>Y</i> to 0 and leaves <i>Y</i>, <i>Z</i> and everything else unchanged.')+'</figcaption>')+
+    '<div class="sr1-sr" aria-live="polite"></div>';
+
+  var host=root.querySelector('.sr1-stage'),knob=root.querySelector('.sr1-knob'),range=knob.querySelector('input'),
+      knobOut=knob.querySelector('output'),live=root.querySelector('.sr1-sr');
+  var btns=Array.prototype.slice.call(root.querySelectorAll('.sr1-btn'));
+
+  function Pin(p){return {x:L.IN.x+p.x*L.S,y:L.IN.y+p.y*L.S};}
+  function Pout(o){return {x:L.OUT.x+(AO.x+UNIT*o[0])*L.S,y:L.OUT.y+(AO.y+UNIT*o[1])*L.S};}
+
+  function build(name){
+    layoutName=name;L=LAY[name];
+    var S=L.S,oi=Pin(O),oo=Pout([0,0]);
+    function letter(c,ch,base,x,y){return '<text class="sr1-letter sr1-'+c+'" data-l="'+ch+'" x="'+f1(base.x+x*S)+'" y="'+f1(base.y+y*S)+'">'+ch+'</text>';}
+    function origin(p){return '<rect class="sr1-origin" x="-3.5" y="-3.5" width="7" height="7" transform="'+tr(p)+'"/>';}
+    function handle(cls,label){return '<g class="'+cls+'" tabindex="0" role="slider" aria-label="'+label+'" aria-valuetext=""><circle class="sr1-halo" r="19"/><circle class="sr1-hit" r="21"/><rect class="sr1-hbox" x="-8" y="-8" width="16" height="16"/></g>';}
+    host.innerHTML='<svg viewBox="0 0 '+L.w+' '+L.h+'" role="group" aria-label="Two spaces. In the activation space, three regions: X, the target; Y, retained, overlapping X; and Z, apart from both. The output space shows where the chosen map sends each region and the point x.">'+
+      '<g class="sr1-space sr1-in" transform="translate('+L.IN.x+' '+L.IN.y+') scale('+S+')">'+space(id+'a')+'</g>'+
+      '<g class="sr1-space sr1-out" transform="matrix('+[A[0]*S,A[1]*S,A[2]*S,A[3]*S,L.OUT.x,L.OUT.y].join(' ')+')">'+space(id+'b')+'</g>'+
+      letter('cx','X',L.IN,116,-25)+letter('cy','Y',L.IN,-106,83)+letter('cz','Z',L.IN,86,22)+
+      letter('cx','X',L.OUT,10.9,-112.2)+letter('cy','Y',L.OUT,47,34)+letter('cz','Z',L.OUT,84,-110)+
+      '<text class="sr1-cap" x="'+L.cin[0]+'" y="'+L.cin[1]+'">activation space</text><text class="sr1-cap" x="'+L.cout[0]+'" y="'+L.cout[1]+'">output</text>'+
+      origin(oi)+'<text class="sr1-zero" x="'+f1(oi.x-9)+'" y="'+f1(oi.y+4)+'" text-anchor="end">0</text>'+
+      origin(oo)+'<text class="sr1-zero sr1-ozero" x="'+f1(oo.x-9)+'" y="'+f1(oo.y+4)+'" text-anchor="end">0</text>'+
+      '<g class="sr1-arc"><path class="sr1-arcp"/><path class="sr1-arch"/><text class="sr1-math sr1-arct" text-anchor="middle"></text></g>'+
+      '<g class="sr1-olab"></g>'+
+      '<rect class="sr1-m2" x="-4" y="-4" width="8" height="8"/>'+
+      handle('sr1-oh','The image of x under W in the output space; arrow keys move it')+
+      '<rect class="sr1-pm" x="-4.5" y="-4.5" width="9" height="9"/>'+
+      '<g class="sr1-xvec"></g>'+
+      '<g class="sr1-pulse"><rect x="-8" y="-8" width="16" height="16"/></g>'+
+      handle('sr1-ih','The point x in the activation space; arrow keys move it')+
+      '<text class="sr1-math sr1-xl" text-anchor="middle"><tspan class="sr1-i">x</tspan></text>'+
+      '<g class="sr1-cue" aria-hidden="true"></g>'+
+      '</svg>';
+    el.svg=host.querySelector('svg');
+    ['arc','arcp','arch','arct','olab','m2','oh','pm','xvec','pulse','ih','xl','ozero','cue'].forEach(function(k){el[k]=el.svg.querySelector('.sr1-'+k);});
+    el.ih.insertAdjacentHTML('beforeend','<rect class="sr1-hdot" x="-3" y="-3" width="6" height="6"/>');
+    el.pc={};
+    ['in','out'].forEach(function(sp){
+      var g=el.svg.querySelector('.sr1-'+sp),o={};
+      ['Xo','L','Yo','Z'].forEach(function(n){o[n]=g.querySelector('[data-pc="'+n+'"]');});
+      o.amb=g.querySelector('.sr1-amb');o.lr=g.querySelector('.sr1-lr');o.lg=g.querySelector('.sr1-lg');o.xr=g.querySelector('.sr1-xr');
+      o.arcr=g.querySelector('.sr1-arcr');o.arcg=g.querySelector('.sr1-arcg');el.pc[sp]=o;
+    });
+    el.letters=Array.prototype.slice.call(el.svg.querySelectorAll('.sr1-letter'));
+    bindSvg();
+    update();
+  }
+
+  /* what the current stage shows: the map T, and how much of each part it carries */
+  function goal(){
+    var mu=st.stage==='isolate'?0:muOf(st.sNow);
+    st.M=st.stage==='W'?null:MD.solveM(mu);
+    var T=st.stage==='W'?MD.W:st.stage==='erase'?MD.sub(MD.W,st.M):st.M;
+    var showsM=st.stage==='isolate'||st.stage==='disentangle';
+    return {T:T,par:{g:MD.gains(T),lr:st.stage==='W'?1:0,lb:showsM?1:0,xr:st.stage==='erase'?0:1}};
+  }
+  function retarget(anim){
+    var g=goal();
+    if(anim&&!reduce){st.tw={t0:performance.now(),d:520,fT:st.T,fP:st.par,tT:g.T,tP:g.par};}
+    else{st.tw=null;st.T=g.T;st.par=g.par;update();}
+  }
+  function mixPar(a,b,t){return {g:a.g.map(function(v,i){return v+(b.g[i]-v)*t;}),lr:a.lr+(b.lr-a.lr)*t,lb:a.lb+(b.lb-a.lb)*t,xr:a.xr+(b.xr-a.xr)*t};}
+
+  function drawParts(){
+    var p=st.par,g=p.g;
+    ['in','out'].forEach(function(sp){
+      var o=el.pc[sp];
+      [['Xo',g[0]],['L',g[1]],['Yo',g[2]],['Z',g[3]]].forEach(function(q){
+        var v=c01(q[1]);o[q[0]].setAttribute('opacity',v.toFixed(3));
+        if(sp==='out'){var s=Math.max(v,1e-4);o[q[0]].setAttribute('transform','translate('+((1-s)*O.x).toFixed(3)+' '+((1-s)*O.y).toFixed(3)+') scale('+s.toFixed(4)+')');}
+      });
+      o.amb.setAttribute('opacity',c01(g[4]).toFixed(3));
+      o.lr.setAttribute('fill-opacity',(FILL*p.lr).toFixed(3));
+      o.lg.setAttribute('fill-opacity',(FILL+(STRONG-FILL)*p.lb).toFixed(3));
+      o.xr.setAttribute('opacity',c01(p.xr).toFixed(3));
+      o.arcr.setAttribute('opacity',c01(g[0]-g[1]).toFixed(3));
+      o.arcg.setAttribute('opacity',c01(g[2]-g[1]).toFixed(3));
+    });
+    var lo={X:Math.max(g[0],g[1]*p.xr),Y:Math.max(g[2],g[1]),Z:g[3]};
+    el.letters.forEach(function(t){t.setAttribute('opacity',(0.3+0.7*c01(lo[t.getAttribute('data-l')])).toFixed(3));});
+  }
+
+  /* A column of six coordinates with the dots for those not shown, used on both sides. Rows one and two are
+     X's, row three is shared by X and Y, rows three to five are Y's, row six is Z's; outside the regions a point
+     uses some of the six, depending on where it is. A row takes the colour of whatever is using it, blended
+     where the point crosses a boundary, and is left blank with a grey +0.00 where nothing uses it. */
+  var TINT={x:[244,198,191],y:[193,223,208],both:[190,186,166],z:[249,228,166],out:[200,208,240]},COLW=62,COLH=127;
+  function column(x0,y0,v,use,cls){
+    var rh=17,s='<rect class="sr1-vbg" x="'+f1(x0)+'" y="'+f1(y0)+'" width="'+COLW+'" height="'+COLH+'"/>',i,y;
+    for(i=0;i<6;i++){
+      var tot=0,c=[0,0,0];
+      use[i].forEach(function(q){var t=TINT[q[0]],w=q[1];tot+=w;c[0]+=w*t[0];c[1]+=w*t[1];c[2]+=w*t[2];});
+      y=y0+6+rh*i;
+      if(tot>0.004)s+='<rect x="'+f1(x0+5)+'" y="'+f1(y)+'" width="'+(COLW-10)+'" height="'+(rh-2)+'" fill="rgb('+Math.round(c[0]/tot)+','+Math.round(c[1]/tot)+','+Math.round(c[2]/tot)+')" fill-opacity="'+c01(tot).toFixed(3)+'"/>';
+      s+='<text class="sr1-num sr1-xnum '+cls+'" x="'+f1(x0+COLW/2)+'" y="'+f1(y+11.5)+'" style="fill:'+(Math.abs(v[i])>=0.005?'var(--sr1-ink)':'#A4A8B5')+'">'+fmt(v[i])+'</text>';
+    }
+    return s+'<text class="sr1-dots" x="'+f1(x0+COLW/2)+'" y="'+f1(y0+6+rh*6+13)+'">⋮</text>'+
+      '<path class="sr1-brk" d="M'+f1(x0+5)+' '+f1(y0)+'H'+f1(x0)+'V'+f1(y0+COLH)+'H'+f1(x0+5)+'M'+f1(x0+COLW-5)+' '+f1(y0)+'H'+f1(x0+COLW)+'V'+f1(y0+COLH)+'H'+f1(x0+COLW-5)+'"/>';
+  }
+  /* which parts use each row; g is how much of each part the shown map carries (all ones on the input side) */
+  function rowUse(m,g,act){
+    var X=m[0]*g[0]+m[1]*g[1],B=m[1]*g[1],Y=m[2]*g[2],Z=m[3]*g[3],o=m[4]*g[4];
+    return [[['x',X],['out',o*act[0]]],[['x',X],['out',o*act[1]]],[['both',B],['y',Y],['out',o*act[2]]],
+            [['y',Y],['out',o*act[3]]],[['y',Y],['out',o*act[4]]],[['z',Z],['out',o*act[5]]]];
+  }
+  function drawX(a,h){
+    var x0,y0,act=a.lobe.map(function(b){return c01(4*b);});
+    if(layoutName==='wide'){x0=h.x-16-COLW;if(x0<4)x0=h.x+16;}
+    else{x0=h.x+16;if(x0+COLW>L.w-4)x0=h.x-16-COLW;}
+    y0=Math.min(Math.max(h.y-COLH/2,4),L.cin[1]-14-COLH);
+    st.colRight=x0>h.x;
+    el.xvec.innerHTML=column(x0,y0,MD.shownIn(a.x),rowUse(a.m,[1,1,1,1,1],act),'sr1-inum');
+  }
+  /* The cue that says the squares can be dragged: a label beside x, on the side away from its column of numbers.
+     It stays until the first drag (or arrow key), then goes; the squares keep their halo. */
+  function drawCue(h){
+    if(st.taken){if(el.cue.firstChild)el.cue.innerHTML='';return;}
+    var w=68,hh=24,sd=st.colRight?-1:1,x0=sd>0?9:-9-w,y0=-50,tx=sd>0?x0+17:x0+w-17;
+    el.cue.innerHTML='<g transform="'+tr(h)+'"><path class="sr1-tail" d="M'+f1(tx-6)+' '+(y0+hh-1)+'L'+f1(tx+6)+' '+(y0+hh-1)+'L'+f1(sd*9)+' -11Z"/>'+
+      '<rect class="sr1-bub" x="'+f1(x0)+'" y="'+y0+'" width="'+w+'" height="'+hh+'" rx="12"/>'+
+      '<text class="sr1-bubt" x="'+f1(x0+w/2)+'" y="'+(y0+16)+'">drag me</text></g>';
+  }
+
+  /* the arrow from x to its image under the chosen map */
+  function drawArc(h,q,zero,isM,key){
+    var dx=q.x-h.x,dy=q.y-h.y,len=Math.hypot(dx,dy)||1,nx,ny,bow=Math.min(70,len*0.2);
+    if(layoutName==='wide'){nx=dy/len;ny=-dx/len;if(ny>0){nx=-nx;ny=-ny;}}
+    else{nx=-dy/len;ny=dx/len;if(nx>0){nx=-nx;ny=-ny;}}
+    var c1={x:h.x+dx*.3+nx*bow,y:h.y+dy*.3+ny*bow},c2={x:h.x+dx*.7+nx*bow,y:h.y+dy*.7+ny*bow};
+    function unit(a,b){var l=Math.hypot(b.x-a.x,b.y-a.y)||1;return {x:(b.x-a.x)/l,y:(b.y-a.y)/l};}
+    var u0=unit(h,c1),u1=unit(c2,q),a={x:h.x+u0.x*12,y:h.y+u0.y*12},b={x:q.x-u1.x*12,y:q.y-u1.y*12};
+    el.arcp.setAttribute('d','M'+f1(a.x)+' '+f1(a.y)+'C'+f1(c1.x)+' '+f1(c1.y)+' '+f1(c2.x)+' '+f1(c2.y)+' '+f1(b.x)+' '+f1(b.y));
+    var px=-u1.y,py=u1.x,t={x:b.x+u1.x*7,y:b.y+u1.y*7};
+    el.arch.setAttribute('d','M'+f1(t.x)+' '+f1(t.y)+'L'+f1(b.x+px*3.6)+' '+f1(b.y+py*3.6)+'L'+f1(b.x-px*3.6)+' '+f1(b.y-py*3.6)+'Z');
+    var mid={x:(a.x+3*c1.x+3*c2.x+b.x)/8+nx*11,y:(a.y+3*c1.y+3*c2.y+b.y)/8+ny*11+5};
+    el.arct.setAttribute('x',f1(mid.x));el.arct.setAttribute('y',f1(mid.y));
+    el.arct.innerHTML=key==='N'?'<tspan class="sr1-i">W</tspan><tspan class="sr1-sub" dy="3.5">new</tspan>':'<tspan class="sr1-i'+(isM?' sr1-red':'')+'">'+key+'</tspan>';
+    el.arc.setAttribute('class','sr1-arc'+(isM?' is-m':'')+(zero?' is-zero':''));
+    el.arc.style.display=len<26?'none':'';
+  }
+
+  /* the labels of the images, joined by an equals sign where two of them coincide, and the column of the shown one */
+  function drawLabels(groups,a,pr){
+    var zeroUsed=false,taken=[],html='',extra='';
+    groups.forEach(function(G){
+      var keys=G.ks.slice();if(G.zero){keys.push('Z');zeroUsed=true;}
+      html+='<text class="sr1-math">'+keys.map(function(k){return NAME[k];}).join('<tspan> '+(G.near?'≈':'=')+' </tspan>')+'</text>';
+    });
+    el.olab.innerHTML=html;
+    var texts=el.olab.querySelectorAll('text');
+    groups.forEach(function(G,n){
+      var t=texts[n],w=0,x=G.pos.x,y=G.pos.y,i;
+      try{w=t.getComputedTextLength();}catch(err){}
+      if(!w)w=G.ks.reduce(function(q,k){return q+NAMEW[k];},0)+EQW*(G.ks.length-1+(G.zero?1:0))+(G.zero?NAMEW.Z:0);
+      if(G.prim){
+        /* the label sits beside the square with the column after it; where there is no room, above the column */
+        var yMin=layoutName==='wide'?24:L.cin[1]+30,y0=Math.min(Math.max(y-COLH/2,yMin),L.cout[1]-14-COLH),x0,
+            act=MD.PERM.map(function(j){return c01(4*a.lobe[j]);});
+        if(x+14+w+8+COLW<=L.w-4){x0=x+14+w+8;t.setAttribute('x',f1(x+14));t.setAttribute('y',f1(y+5));taken.push({right:true,y:y+5,x:x});}
+        else{
+          x0=x+16;if(x0+COLW>L.w-4)x0=x-16-COLW;
+          if(x0+w>L.w-4){t.setAttribute('x',f1(x0+COLW));t.setAttribute('text-anchor','end');}else t.setAttribute('x',f1(x0));
+          t.setAttribute('y',f1(y0-8));
+        }
+        extra+=column(x0,y0,MD.shownOut(pr),rowUse(a.m,st.par.g,act),'sr1-onum');
+        return;
+      }
+      var right=x-14-w<4,ty=y+5;
+      for(i=0;i<taken.length;i++)if(taken[i].right===right&&Math.abs(taken[i].y-ty)<15&&Math.abs(taken[i].x-x)<90)ty=taken[i].y+(ty>=taken[i].y?15:-15);
+      taken.push({right:right,y:ty,x:x});
+      t.setAttribute('x',f1(right?x+14:x-14));t.setAttribute('y',f1(ty));if(!right)t.setAttribute('text-anchor','end');
+    });
+    el.olab.insertAdjacentHTML('beforeend',extra);
+    el.ozero.style.display=zeroUsed?'none':'';
+  }
+  function imageOfX(){return Pout(MD.pos(MD.apply(MD.W,MD.activation(st.p).x)));}
+
+  function update(){
+    if(!L)return;
+    var a=MD.activation(st.p),x=a.x,w=MD.apply(MD.W,x),pr=MD.apply(st.T,x),hasM=st.stage!=='W',
+        mv=hasM?MD.apply(st.M,x):null,qW=MD.pos(w),qP=MD.pos(pr),
+        showsM=st.stage==='isolate'||st.stage==='disentangle',key=st.stage==='W'?'W':showsM?'M':'N',
+        h=Pin(st.p),pW=Pout(qW),pP=Pout(qP),pO=Pout([0,0]),pM=mv?Pout(MD.pos(mv)):null;
+    drawParts();
+    el.ih.setAttribute('transform',tr(h));el.pulse.setAttribute('transform',tr(h));
+    el.oh.setAttribute('transform',tr(pW));el.pm.setAttribute('transform',tr(pP));
+    el.pm.setAttribute('class','sr1-pm'+(showsM?' is-m':''));
+    el.xl.setAttribute('x',f1(h.x));el.xl.setAttribute('y',f1(h.y-13));
+    if(st.stage==='erase'){el.m2.style.display='';el.m2.setAttribute('transform',tr(pM));}else el.m2.style.display='none';
+    drawX(a,h);
+    drawCue(h);
+    drawArc(h,pP,Math.hypot(qP[0],qP[1])<0.015,showsM,key);
+    var items=[{k:key,pos:pP,prim:true}],groups=[];
+    if(st.stage!=='W')items.push({k:'W',pos:pW});
+    if(st.stage==='erase')items.push({k:'M',pos:pM});
+    items.forEach(function(it){
+      var G=null;groups.forEach(function(c){if(!G&&dist(c.pos,it.pos)<4)G=c;});
+      if(G){G.ks.push(it.k);if(dist(G.pos,it.pos)>0.2)G.near=true;}else groups.push({pos:it.pos,ks:[it.k],prim:!!it.prim,near:false});
+    });
+    groups.forEach(function(G){var d=dist(G.pos,pO);G.zero=d<4;if(G.zero&&d>0.2)G.near=true;});
+    drawLabels(groups,a,pr);
+    st.view={key:key,shownIn:MD.shownIn(x),shownOut:MD.shownOut(pr),posW:qW,posShown:qP,posM:mv?MD.pos(mv):null};
+    /* a short spoken summary, renewed only when it changes */
+    var k,top=0;for(k=1;k<5;k++)if(a.m[k]>a.m[top])top=k;
+    var where=Math.hypot(a.u[0],a.u[1])<0.03?'x is at the origin':'x is in '+PART[top],nw=Math.hypot(qW[0],qW[1]),ratio=nw<1e-6?0:Math.hypot(qP[0],qP[1])/nw,
+        nm=key==='N'?'W new':key,what=nw<1e-6?'every map sends it to 0':ratio>0.98?nm+' carries it across':ratio<0.02?nm+' sends it to 0':nm+' carries '+Math.round(ratio*100)+' percent of it',
+        say=where+'; '+what;
+    if(say!==st.said){st.said=say;live.textContent=say;el.ih.setAttribute('aria-valuetext',say);el.oh.setAttribute('aria-valuetext',say);}
+  }
+
+  function syncKnob(){
+    var idle=st.stage==='W'||st.stage==='isolate',mu=idle?0:muOf(st.sNow);
+    knob.classList.toggle('is-idle',idle);range.value=idle?0:st.sNow;range.style.setProperty('--p',(idle?0:st.sNow*100).toFixed(1)+'%');
+    knobOut.innerHTML='<i>μ</i> = '+muText(mu);
+    range.setAttribute('aria-valuetext','mu '+muText(mu));
+  }
+  function setStage(s,o){
+    o=o||{};var prev=st.stage;st.stage=s;st.sw=null;
+    btns.forEach(function(b){if(b.getAttribute('data-stage')!=='W')b.setAttribute('aria-pressed',String(b.getAttribute('data-stage')===s));});
+    if(s==='W'&&o.keepMu!==true)st.s=1;
+    if(s==='disentangle'&&o.sweep!==false&&!reduce){st.sNow=0;st.sw={t0:null,d:1700,to:st.s,wait:prev==='isolate'?0:1};}
+    else st.sNow=st.s;
+    syncKnob();retarget(o.snap!==true);
+  }
+  function setMu(mu){st.s=c01((Math.log(mu)/Math.LN10+2)/4);st.sNow=st.s;st.sw=null;if(st.stage==='W'||st.stage==='isolate')setStage('disentangle',{sweep:false,snap:true});else{syncKnob();retarget(false);}}
+
+  function inQ(p,k){return (p.x/E.Q.rx)*(p.x/E.Q.rx)+(p.y/E.Q.ry)*(p.y/E.Q.ry)<=k*k;}
+  function clampQ(p){var q=(p.x/E.Q.rx)*(p.x/E.Q.rx)+(p.y/E.Q.ry)*(p.y/E.Q.ry);if(q>.9){var k=Math.sqrt(.9/q);p.x*=k;p.y*=k;}return p;}
+  function take(){if(!st.taken){st.taken=true;root.classList.add('is-taken');}}
+  function svgPt(e){var pt=el.svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(el.svg.getScreenCTM().inverse());}
+  function toIn(c){return {x:(c.x-L.IN.x)/L.S,y:(c.y-L.IN.y)/L.S};}
+  function toOut(c){return MD.invA({x:(c.x-L.OUT.x)/L.S,y:(c.y-L.OUT.y)/L.S});}
+  function sideAt(c){return inQ(toIn(c),1.04)?'in':inQ(toOut(c),1.04)?'out':null;}
+  function place(side,c){st.p=clampQ(side==='in'?toIn(c):toOut(c));update();}
+
+  var drag=null,tap=null;
+  function bindSvg(){
+    var svg=el.svg;
+    svg.addEventListener('pointerdown',function(e){
+      if(e.button)return;
+      var c=svgPt(e),hd=e.target.closest?e.target.closest('.sr1-ih,.sr1-oh'):null,side=hd?(hd.classList.contains('sr1-ih')?'in':'out'):sideAt(c);
+      if(!side)return;
+      if(e.pointerType==='touch'&&!hd){tap={id:e.pointerId,x:e.clientX,y:e.clientY,side:side};return;}
+      var hp=side==='in'?Pin(st.p):imageOfX();
+      drag={side:side,dx:hd?hp.x-c.x:0,dy:hd?hp.y-c.y:0};take();
+      try{svg.setPointerCapture(e.pointerId);}catch(err){}
+      place(side,{x:c.x+drag.dx,y:c.y+drag.dy});e.preventDefault();
+    });
+    svg.addEventListener('pointermove',function(e){if(drag){var c=svgPt(e);place(drag.side,{x:c.x+drag.dx,y:c.y+drag.dy});}});
+    svg.addEventListener('pointerup',function(e){
+      if(tap&&tap.id===e.pointerId&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<10){take();place(tap.side,svgPt(e));}
+      drag=null;tap=null;
+    });
+    svg.addEventListener('pointercancel',function(){drag=null;tap=null;});
+    svg.addEventListener('touchmove',function(e){if(drag)e.preventDefault();},{passive:false});
+    [[el.ih,'in'],[el.oh,'out']].forEach(function(q){
+      q[0].addEventListener('keydown',function(e){
+        var d={ArrowLeft:[-6,0],ArrowRight:[6,0],ArrowUp:[0,-6],ArrowDown:[0,6]}[e.key];if(!d)return;
+        take();var hp=q[1]==='in'?Pin(st.p):imageOfX();
+        place(q[1],{x:hp.x+d[0]*L.S,y:hp.y+d[1]*L.S});e.preventDefault();
+        var again=el.svg.querySelector(q[1]==='in'?'.sr1-ih':'.sr1-oh');if(again&&document.activeElement!==again)again.focus();
+      });
+    });
+  }
+  btns.forEach(function(b){b.addEventListener('click',function(){setStage(b.getAttribute('data-stage'));});});
+  range.addEventListener('input',function(){
+    range.style.setProperty('--p',(parseFloat(range.value)*100).toFixed(1)+'%');
+    st.s=c01(parseFloat(range.value));st.sNow=st.s;st.sw=null;
+    if(st.stage==='W'||st.stage==='isolate')setStage('disentangle',{sweep:false,snap:true});else{syncKnob();retarget(false);}
+  });
+
+  /* one loop: the stage transition and the sweep of the knob. Nothing moves until a button is pressed or a square is dragged. */
+  var visible=true;
+  if('IntersectionObserver' in window)new IntersectionObserver(function(en){visible=en[en.length-1].isIntersecting;}).observe(root);   /* the newest entry: a quick scroll batches several, and the oldest can be stale */
+  function frame(ts){
+    requestAnimationFrame(frame);
+    if(!visible||document.hidden||!L)return;
+    var dirty=false,u;
+    if(st.tw){
+      u=Math.min(1,(ts-st.tw.t0)/st.tw.d);if(u<0)u=0;
+      st.T=MD.lerp(st.tw.fT,st.tw.tT,ease(u));st.par=mixPar(st.tw.fP,st.tw.tP,ease(u));if(u>=1)st.tw=null;dirty=true;
+    }
+    if(st.sw&&!(st.sw.wait&&st.tw)){
+      if(st.sw.t0===null)st.sw.t0=ts;
+      u=Math.min(1,(ts-st.sw.t0)/st.sw.d);st.sNow=st.sw.to*ease(u);if(u>=1)st.sw=null;
+      syncKnob();var g=goal();st.T=g.T;st.par=g.par;st.tw=null;dirty=true;
+    }
+    if(dirty)update();
+  }
+
+  /* The layout follows the width of the column. The check runs on the next animation frame, not inside the
+     observer callback: rebuilding there changes the figure's own height, which the browser reports as
+     "ResizeObserver loop completed with undelivered notifications". */
+  var fitQueued=false,lastW=-1;
+  function fit(){fitQueued=false;var w=root.getBoundingClientRect().width;if(!w)return;var want=w<560?'tall':'wide';if(want!==layoutName)build(want);}
+  function queueFit(){if(fitQueued)return;fitQueued=true;requestAnimationFrame(fit);}
+  if(opt.layout)build(opt.layout);
+  else{
+    build(root.getBoundingClientRect().width<560&&root.getBoundingClientRect().width>0?'tall':'wide');
+    if('ResizeObserver' in window)new ResizeObserver(function(en){var w=en[0].contentRect.width;if(Math.abs(w-lastW)<0.5)return;lastW=w;queueFit();}).observe(root);
+    else window.addEventListener('resize',queueFit);
+  }
+  syncKnob();
+  if(opt.point){st.p=clampQ({x:opt.point[0],y:opt.point[1]});take();}
+  if(opt.mu)st.s=c01((Math.log(opt.mu)/Math.LN10+2)/4);
+  if(opt.stage)setStage(opt.stage,{sweep:false,snap:true,keepMu:true});else update();
+  requestAnimationFrame(frame);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){update();});
+  return {setStage:function(s,o){setStage(s,o);},setMu:setMu,place:function(x,y){take();st.p=clampQ({x:x,y:y});update();},
+          release:function(){st.taken=false;root.classList.remove('is-taken');update();},state:function(){return {stage:st.stage,mu:st.stage==='W'||st.stage==='isolate'?0:muOf(st.sNow),p:st.p,layout:layoutName,view:st.view};},model:MD};
+}
+var node=root.querySelector('[data-srspd-figure1]');node.srspd=mount(node,{caption:false});
+}};
+</script>
+
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'') || 'section';
+const NE = ' <span aria-hidden="true">&#8599;</span>';
+
+/* ── the header block: "Key: value" lines, and lists as the lines that follow a key with no value
+   (the same reading as the test page's, so one Markdown file serves both) ── */
+function readHeader(text){
+  const meta = {}; let key = null;
+  text.split('\n').forEach(line => {
+    if (!line.trim()) return;
+    const kv = line.match(/^([A-Za-z][A-Za-z ]*?)\s*:\s*(.*)$/);
+    if (kv){ key = kv[1].toLowerCase(); meta[key] = kv[2].trim() || []; }
+    else if (key && Array.isArray(meta[key])) meta[key].push(line.trim().replace(/^-\s+/,''));
+  });
+  return meta;
+}
+const val = (m,k) => Array.isArray(m[k]) ? '' : (m[k] || '');
+const list = (m,k) => Array.isArray(m[k]) ? m[k] : (m[k] ? [m[k]] : []);
+const pair = s => { const i = s.indexOf('|'); return i<0 ? {label:s.trim(), url:''} : {label:s.slice(0,i).trim(), url:s.slice(i+1).trim()}; };
+const safeUrl = u => (/^[a-z][a-z0-9+.-]*:/i.test(u) && !/^(https?|mailto):/i.test(u)) ? '#' : u;
+const anchor = (u, inner, cls) => { const h = safeUrl(u || '#'); return '<a'+(cls ? ' class="'+cls+'"' : '')+' href="'+esc(h)+'"'+(/^https?:/i.test(h) ? ' target="_blank" rel="noopener"' : '')+'>'+inner+'</a>'; };
+
+/* ── inline Markdown ── */
+function inline(src, notes){
+  let s = src.replace(/<footnote>([\s\S]*?)<\/footnote>/g, (_, t) => { notes.push(t); return '{{{N'+notes.length+'}}}'; });
+  const maths = [];
+  s = s.replace(/\$([^$\n]+?)\$/g, (_, t) => { maths.push(t); return '{{{M'+(maths.length-1)+'}}}'; });
+  s = esc(s);
+  const codes = [];
+  s = s.replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return '{{{C'+(codes.length-1)+'}}}'; });
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => { const h = safeUrl(u); return '<a href="'+h+'"'+(/^https?:/i.test(h) ? ' target="_blank" rel="noopener"' : '')+'>'+t+'</a>'; });
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*\s][^*]*?)\*/g, '<em>$1</em>');
+  s = s.replace(/\{\{\{C(\d+)\}\}\}/g, (_, i) => '<code>'+codes[+i]+'</code>');
+  s = s.replace(/\{\{\{M(\d+)\}\}\}/g, (_, i) => '<span class="imath raw" data-tex="'+esc(maths[+i])+'">'+esc(maths[+i])+'</span>');
+  s = s.replace(/\{\{\{N(\d+)\}\}\}/g, (_, n) => '<sup class="fn"><a href="#note-'+n+'" id="noteref-'+n+'" aria-label="Note '+n+'">'+n+'</a></sup>');
+  return s;
+}
+
+/* ── block Markdown: one pass over the lines ── */
+function fenced(lang, buf){
+  if (lang==='demo' || lang==='placeholder' || lang==='widget'){
+    const o = {t:lang, title:'', props:{}};
+    buf.forEach(l => { if (!l.trim()) return; const kv = /^\s*https?:\/\//i.test(l) ? null : l.match(/^([a-z]+)\s*:\s*(.*)$/i);
+      if (!o.title && !kv) o.title = l.trim(); else if (kv) o.props[kv[1].toLowerCase()] = kv[2].trim(); else o.title += ' '+l.trim(); });
+    return o;
+  }
+  return {t:'code', lang:lang, text:buf.join('\n')};
+}
+function readBlocks(md){
+  const L = md.split('\n'), out = [], para = []; let i = 0, m;
+  const flush = () => { if (para.length){ out.push({t:'p', text:para.join(' ')}); para.length = 0; } };
+  const isItem = l => /^\s*([-*]|\d+\.)\s+/.test(l);
+  while (i<L.length){ const line = L[i];
+    if ((m = line.match(/^```\s*([\w-]*)\s*$/))){ flush(); const buf = []; i++; while (i<L.length && !/^```\s*$/.test(L[i])) buf.push(L[i++]); i++; out.push(fenced(m[1].toLowerCase(), buf)); continue; }
+    if (/^\$\$/.test(line.trim())){ flush(); let t = line.trim().slice(2), buf = [];
+      if (/\$\$\s*$/.test(t) && t.trim().length>2){ buf.push(t.replace(/\$\$\s*$/, '')); i++; }
+      else { if (t.trim()) buf.push(t); i++; while (i<L.length && !/\$\$\s*$/.test(L[i])) buf.push(L[i++]); if (i<L.length){ const last = L[i++].replace(/\$\$\s*$/, ''); if (last.trim()) buf.push(last); } }
+      out.push({t:'math', tex:buf.join('\n').trim()}); continue; }
+    if ((m = line.match(/^(#{1,3})\s*([^#\s].*?)\s*#*\s*$/))){ flush(); out.push({t:'h', level:m[1].length, text:m[2]}); i++; continue; }
+    if (!line.trim()){ flush(); i++; continue; }
+    if (/^(-{3,}|\*{3,})\s*$/.test(line)){ flush(); out.push({t:'hr'}); i++; continue; }
+    if (/^>\s?/.test(line)){ flush(); const buf = []; while (i<L.length && /^>\s?/.test(L[i])) buf.push(L[i++].replace(/^>\s?/,'')); out.push({t:'quote', text:buf.join(' ')}); continue; }
+    if (isItem(line)){ flush(); const ordered = /^\s*\d/.test(line), items = [];
+      while (i<L.length && isItem(L[i])){ let it = L[i++].replace(/^\s*([-*]|\d+\.)\s+/,''); while (i<L.length && /^\s{2,}\S/.test(L[i]) && !isItem(L[i])) it += ' '+L[i++].trim(); items.push(it); }
+      out.push({t:'list', ordered:ordered, items:items}); continue; }
+    if ((m = line.match(/^!\[([^\]]*)\]\((\S+?)(?:\s+"([^"]*)")?\)\s*$/))){ flush(); out.push({t:'img', alt:m[1], src:m[2], caption:m[3] || ''}); i++; continue; }
+    if (/^<(figure|div|img|video|table|details|svg)\b/i.test(line)){ flush(); const buf = []; while (i<L.length && L[i].trim()) buf.push(L[i++]); out.push({t:'html', html:buf.join('\n')}); continue; }
+    para.push(line.trim()); i++;
+  }
+  flush(); return out;
+}
+
+/* ── drawing ── */
+const UNNUMBERED = /^(acknowledge?ments?|notes|references|appendix)\b/i;
+function codeBlock(b){
+  const lines = b.text.replace(/\s+$/,'').split('\n'), shell = /^(bash|sh|shell|console|install)$/.test(b.lang);
+  const html = lines.map(l => (shell ? '<span class="prompt">$ </span>' : '')+esc(l)).join('\n');
+  return '<div class="code"><pre><code>'+html+'</code></pre><button type="button" data-copy="'+esc(lines.join('\n'))+'">Copy</button></div>';
+}
+function figure(kind, inner, cap, n, notes, head){
+  return '<figure class="fig'+(kind==='wide' ? ' wide' : '')+'" id="fig-'+n+'">'
+    +'<div class="fig-head"><span class="label">'+(head.text ? esc(head.text) : 'Figure '+n+(head.kind ? ' · '+esc(head.kind) : ''))+'</span>'+(head.right || '')+'</div>'
+    +inner+(cap ? '<figcaption><b>Figure '+n+'.</b> '+inline(cap, notes)+'</figcaption>' : '')+'</figure>';
+}
+function drawBody(items, notes, st){
+  return items.map(b => {
+    if (b.t==='p') return '<p>'+inline(b.text, notes)+'</p>';
+    if (b.t==='h') return b.level===2 ? '<h3>'+inline(b.text, notes)+'</h3>' : '<h4>'+inline(b.text, notes)+'</h4>';
+    if (b.t==='list'){ const tag = b.ordered ? 'ol' : 'ul'; return '<'+tag+'>'+b.items.map(x => '<li>'+inline(x, notes)+'</li>').join('')+'</'+tag+'>'; }
+    if (b.t==='quote') return '<blockquote>'+inline(b.text, notes)+'</blockquote>';
+    if (b.t==='hr') return '<hr>';
+    if (b.t==='code') return codeBlock(b);
+    if (b.t==='math') return '<div class="math raw" data-tex="'+esc(b.tex)+'">'+esc(b.tex)+'</div>';
+    if (b.t==='widget'){ const n = ++st.fig;
+      return figure('wide', '<div class="widget-box"><div data-widget="'+esc(b.title)+'"></div></div>', b.props.caption, n, notes,
+        {text:'Interactive Geometric Dynamics in Concept Erasure Demo'}); }   /* the tag line stands alone; "Figure 1." leads the caption */
+    if (b.t==='demo' && b.title==='capability-console'){
+      const tasks = figure('wide', '<div class="demo-embed"><iframe src="demo/?only=fig" data-only="fig" title="Interactive Demo" loading="lazy" scrolling="no"></iframe></div>',
+        b.props.caption, ++st.fig, notes, {text:'Interactive Demo'});
+      return tasks; }
+    if (b.t==='demo'){ const n = ++st.fig, url = safeUrl(b.title), full = b.props.full || url;
+      const name = b.props.title || 'Live demo';
+      return figure('wide', '<div class="demo-frame"><iframe src="'+esc(url)+'" title="'+esc(name)+'" loading="lazy" allow="clipboard-write"></iframe></div>',
+        b.props.caption, n, notes, {kind:name, right:'<a class="label" href="'+esc(full)+'" target="_blank" rel="noopener">Open the full demo'+NE+'</a>'}); }
+    if (b.t==='img'){ const n = ++st.fig; return figure('', '<img src="'+esc(safeUrl(b.src))+'" alt="'+esc(b.alt)+'">', b.caption, n, notes, {}); }
+    if (b.t==='html') return '<div class="fig">'+b.html+'</div>';
+    return '';
+  }).join('');
+}
+function drawHead(meta, secs, words){
+  const marks = s => s.split(',').map(x => x.trim()).filter(Boolean).join(',');
+  const authors = list(meta,'authors').map(a => { const p = pair(a), m = p.label.match(/^(.*?)\s*\^\s*(.+)$/);
+    const name = esc(m ? m[1].trim() : p.label), sup = m ? '<sup>'+esc(marks(m[2]))+'</sup>' : '';
+    return '<span>'+(p.url ? anchor(p.url, name) : name)+sup+'</span>'; });
+  const affils = list(meta,'affiliations').map(a => { const m = a.match(/^\^?\s*([^\s:.)]+)[\s:.)]+(.+)$/);
+    return '<span>'+(m ? '<sup>'+esc(m[1])+'</sup> '+esc(m[2].trim()) : esc(a))+'</span>'; });
+  const one = k => val(meta,k) ? pair(val(meta,k)) : null;
+  const project = one('project'), fellowship = one('fellowship'), topic = val(meta,'topic'), pub = val(meta,'published');
+  const links = list(meta,'links').concat(list(meta,'link')).map(pair).filter(p => p.label && p.url).map(p => anchor(p.url, esc(p.label)+NE));
+  const ctx = [project ? 'From the project '+(project.url ? anchor(project.url, esc(project.label)) : esc(project.label)) : '',
+               fellowship ? (fellowship.url ? anchor(fellowship.url, esc(fellowship.label)) : esc(fellowship.label)) : ''].filter(Boolean);
+  const toc = secs.filter(s => s.title!==null).map(s => '<li><a href="#'+s.id+'"><span class="n">'+(s.n || '')+'</span><span>'+inline(s.title, [])+'</span></a></li>').join('');
+  const mins = Math.max(1, Math.round(words/230));
+  return '<div class="grid"><p class="kicker"><a href="/blog/">&#8592; Writing</a>'
+      +(topic ? '<span class="sep">·</span><span class="pill">'+esc(topic)+'</span>' : '')
+      +'<span class="sep">·</span><span>'+(pub ? esc(pub) : 'Draft')+'</span></p>'
+    +'<h1>'+esc(val(meta,'title') || 'Untitled')+'</h1>'
+    +(val(meta,'standfirst') ? '<p class="standfirst">'+inline(val(meta,'standfirst'), [])+'</p>' : '')
+    +'<div class="head-rule"></div></div>'
+    +'<div class="grid meta-row"><aside class="side" aria-label="About this post">'
+      +(toc ? '<nav class="toc" aria-label="Contents"><p class="label">Contents</p><ol>'+toc+'</ol></nav>' : '')
+      +'<div><p class="label">Reading time</p><p>'+mins+' minutes</p></div></aside>'
+    +'<div><dl class="meta">'
+      +(authors.length ? '<div><dt class="label">Authors</dt><dd>'+authors.join('')+'</dd></div>' : '')
+      +(affils.length ? '<div><dt class="label">Affiliations</dt><dd>'+affils.join('')+'</dd></div>' : '')
+      +'<div><dt class="label">Published</dt><dd>'+(pub ? esc(pub) : 'Draft, not yet published')+'</dd></div>'
+      +(links.length ? '<div><dt class="label">Links</dt><dd class="links">'+links.join('')+'</dd></div>' : '')
+    +'</dl>'+(ctx.length ? '<p class="context">'+ctx.join(' · ')+'</p>' : '')+'</div></div>';
+}
+function draw(src){
+  src = src.replace(/\r\n?/g,'\n').replace(/^\s*\n/,'');
+  const fm = src.match(/^---\n([\s\S]*?)\n---[ \t]*\n?([\s\S]*)$/), meta = fm ? readHeader(fm[1]) : {}, blocks = readBlocks(fm ? fm[2] : src);
+  const secs = [], notes = [], used = {}; let cur = {title:null, items:[]}, num = 0;
+  blocks.forEach(b => { if (b.t==='h' && b.level===1){ if (cur.title!==null || cur.items.length) secs.push(cur); cur = {title:b.text, items:[]}; } else cur.items.push(b); });
+  if (cur.title!==null || cur.items.length) secs.push(cur);
+  secs.forEach(s => { let id = 'sec-'+slug(s.title || 'opening'); while (used[id]) id += '-2'; used[id] = true; s.id = id;
+    if (s.title!==null && !UNNUMBERED.test(s.title)) s.n = ++num; });
+  const words = blocks.filter(b => b.t==='p' || b.t==='list').map(b => b.text || b.items.join(' ')).join(' ').split(/\s+/).length;
+  const st = {fig:0};
+  let body = secs.map(s => (s.title!==null ? '<h2 id="'+s.id+'">'+(s.n ? '<span class="n">'+s.n+'</span>' : '')+inline(s.title, notes)+'</h2>' : '')+drawBody(s.items, notes, st)).join('');
+  /* the red end mark on the last paragraph of the paper */
+  const at = body.lastIndexOf('<p>'); if (at>=0) body = body.slice(0, at)+'<p class="end">'+body.slice(at+3);
+  const side = [];
+  const noteList = notes.length ? '<section class="notes" id="notes"><p class="label">Notes</p><ol>'
+    +notes.map((t,k) => '<li id="note-'+(k+1)+'">'+inline(t, side)+' <a href="#noteref-'+(k+1)+'" aria-label="Back to the text">&#8617;</a></li>').join('')+'</ol></section>' : '';
+  $('main').innerHTML = '<article class="post">'+drawHead(meta, secs, words)
+    +'<div class="grid post-body">'+body+noteList
+    +'<nav class="more-writing" aria-label="More writing"><a href="/blog/">&#8592; All writing</a><a href="/">e-10.net</a></nav></div></article>';
+  document.title = (val(meta,'title') || 'Untitled')+' | Ethan Nguyen';
+}
+function mount(){
+  const seen = {};
+  Array.prototype.forEach.call(document.querySelectorAll('[data-widget]'), m => {
+    const id = m.dataset.widget, tpl = $('widget-'+id), start = (window.__widgets || {})[id];
+    if (!tpl || !start || seen[id]) return;
+    seen[id] = true; m.appendChild(tpl.content.cloneNode(true)); start(m.firstElementChild);
+  });
+  typeset();
+}
+function typeset(){
+  if (!window.katex) return;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-tex].raw'), n => {
+    try { window.katex.render(n.dataset.tex, n, {displayMode:n.classList.contains('math'), throwOnError:false}); n.classList.remove('raw'); } catch (e) {}
+  });
+}
+window.addEventListener('load', typeset);
+let shown = null;
+function render(src){ if (src===shown) return; shown = src; const y = window.scrollY; draw(src); mount(); if (y) window.scrollTo(0, y); }
+
+render($('post').textContent);   /* the post is built into this page (post.md) */
+
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-copy]'); if (!b) return;
+  const say = t => { b.textContent = t; clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = 'Copy'; }, 1600); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(b.dataset.copy).then(() => say('Copied'), () => say('Select and copy'));
+  else say('Select and copy');
+});
+})();
+</script>
+<script>
+addEventListener('message', e => { const d = e.data; if (!d || !d.demoHeight || !d.only) return;
+  document.querySelectorAll('.demo-embed iframe[data-only="'+d.only+'"]').forEach(f => { if (f.contentWindow === e.source) f.style.height = Math.ceil(d.demoHeight)+'px'; }); });
+</script>
+</body>
+</html>
