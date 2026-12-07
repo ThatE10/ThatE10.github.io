@@ -4,7 +4,7 @@
 # kind: label for posts on this site; site: name of the host for posts elsewhere.
 # picture: pilcrow shows the ¶ panel beside the post on the Writing page.
 - title: Localizing Features in Parameter Space
-  url: /blog/localizing-features-in-parameter-space/
+  url: /blog/feature-localization/
   date: 2026-12-03
   kind: Research post
   excerpt: >-

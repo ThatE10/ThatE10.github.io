@@ -370,7 +370,8 @@ function drawHead(meta, secs, words){
     const name = esc(m ? m[1].trim() : p.label), sup = m ? '<sup>'+esc(marks(m[2]))+'</sup>' : '';
     return '<span>'+(p.url ? anchor(p.url, name) : name)+sup+'</span>'; });
   const affils = list(meta,'affiliations').map(a => { const m = a.match(/^\^?\s*([^\s:.)]+)[\s:.)]+(.+)$/);
-    return '<span>'+(m ? '<sup>'+esc(m[1])+'</sup> '+esc(m[2].trim()) : esc(a))+'</span>'; });
+    const p = pair(m ? m[2] : a), name = p.url ? anchor(p.url, esc(p.label)) : esc(p.label);
+    return '<span>'+(m ? '<sup>'+esc(m[1])+'</sup> ' : '')+name+'</span>'; });
   const one = k => val(meta,k) ? pair(val(meta,k)) : null;
   const project = one('project'), fellowship = one('fellowship'), topic = val(meta,'topic'), pub = val(meta,'published');
   const links = list(meta,'links').concat(list(meta,'link')).map(pair).filter(p => p.label && p.url).map(p => anchor(p.url, esc(p.label)+NE));
