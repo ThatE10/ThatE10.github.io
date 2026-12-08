@@ -28,9 +28,11 @@
 - tile: jussa
   pill: UncertaiNLP 2026
   title: "But what is your honest answer? Aiding LLM-judges with honest alternatives using steering vectors"
-  url: https://arxiv.org/abs/2505.17760
+  url: https://aclanthology.org/2026.uncertainlp-main.28.pdf
   authors: Leon Eshuijs, Archie Chaudhury, Alan McBeth, **Ethan Nguyen**
   links:
+    - label: Paper
+      url: https://aclanthology.org/2026.uncertainlp-main.28.pdf
     - label: arXiv
       url: https://arxiv.org/abs/2505.17760
     - label: Code
