@@ -3,6 +3,12 @@
 # Writing page, the homepage and in /feed.xml.
 # kind: label for posts on this site; site: name of the host for posts elsewhere.
 # picture: pilcrow shows the ¶ panel beside the post on the Writing page.
+# This one is a page on this site (_pages/blog/one-shot-language-unlearning.html) that only sends readers on to LessWrong.
+- title: How to one-shot language unlearning
+  url: /blog/one-shot-language-unlearning/
+  date: 2026-12-08
+  site: LessWrong
+
 - title: Localizing Features in Parameter Space
   url: /blog/feature-localization/
   date: 2026-12-03
