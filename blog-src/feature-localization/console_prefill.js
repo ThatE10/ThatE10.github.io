@@ -1,4 +1,4 @@
-/* /console?only=chat&theme=folio&prompt=...  puts the prompt in the message box (it does not send it).
+/* /console/?prompt=...  puts the prompt in the message box (it does not send it).
    Injected by app.py before </body> of the console's page; the console's own bundle is not touched. */
 (function () {
   var p = new URLSearchParams(location.search).get('prompt');

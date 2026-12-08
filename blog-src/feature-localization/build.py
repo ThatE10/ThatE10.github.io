@@ -131,13 +131,21 @@ addEventListener('load',function(){post();new ResizeObserver(post).observe(docum
 </head>"""
 demo = demo.replace("</head>", embed, 1)
 # Figure 2's chat links are relative to demo/ (they open the console next door, console/)
-assert demo.count("../console/?only=chat&theme=folio") == 2, "Figure 2 should link to ../console/ twice"
+assert demo.count("'../console/'") == 1 and demo.count('href="../console/"') == 1, "Figure 2 should link to ../console/ twice"
 write(os.path.join(OUT, "demo", "index.html"), demo)
 
 # ── the console ─────────────────────────────────────────────────────────────────────────────────────────────────
 console = read("console_page.html")
 console = swap(console, '"/fonts/', '"/assets/fonts/', what="font URLs")
-# /console?...&prompt=TEXT puts TEXT in the chat's message box (it is not sent)
+# The console's plain address is the chat alone in the post's look: what ?only=chat&theme=folio asked for is what an
+# address without those two gives. They still work when given: ?only=side is Side by side alone, any other value of
+# `only` (?only=full) is the whole console, and any other `theme` (?theme=plain) is the console's own look.
+console = swap(console, "theme = qs.get('theme') === 'folio' ? 'folio' : '';",
+               "theme = (qs.get('theme') || 'folio') === 'folio' ? 'folio' : '';", 1, "console, default theme")
+console = swap(console, "  var only = qs.get('only');\n", "  var only = qs.get('only') || 'chat';\n", 1, "console, default view")
+console = swap(console, "a.href = '?only=chat' + (theme ? '&theme=' + theme : '');",
+               "a.href = location.pathname + (theme ? '' : '?theme=plain');", 1, "console, Side by side's link to the chat")
+# /console/?prompt=TEXT puts TEXT in the chat's message box (it is not sent)
 console = swap(console, "</body>", "<script>" + read("console_prefill.js") + "</script></body>", 1, "</body>")
 # the sign-in dialog names Pivotal Research, and links its website, where it says who pays and why the email is kept
 PIVOTAL = "el('a', {href: 'https://www.pivotal-research.org', target: '_blank', rel: 'noopener', text: 'Pivotal Research'})"
@@ -179,6 +187,7 @@ if not os.path.exists(os.path.join(OUT, "console", "snapshot.json")):
 bad = {
     "the Modal test site": "blog-test-site", "an absolute /fonts path": '"/fonts/', "the live-edit route": "/api/review",
     "links to e-10.net": "https://e-10.net", "the private draft link": "editPost",
+    "the chat's old address": "only=chat&theme=folio",
 }
 pages = {"index.html": page, "demo/index.html": demo, "console/index.html": console}
 for name, text in pages.items():

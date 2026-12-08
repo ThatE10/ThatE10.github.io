@@ -392,9 +392,9 @@ html.only-side #side,html.only-chat #chat{display:flex!important}
 }
 </style>
 <script>(function(){
-  var qs = new URLSearchParams(location.search), theme = qs.get('theme') === 'folio' ? 'folio' : '';
+  var qs = new URLSearchParams(location.search), theme = (qs.get('theme') || 'folio') === 'folio' ? 'folio' : '';
   if (theme) document.documentElement.classList.add('folio');
-  var only = qs.get('only');
+  var only = qs.get('only') || 'chat';
   if (only!=='side' && only!=='chat') return;
   document.documentElement.classList.add('only', 'only-'+only);
   if (only==='chat') document.documentElement.classList.add('nb');   /* the Chat view alone: the notebook look */
@@ -404,7 +404,7 @@ html.only-side #side,html.only-chat #chat{display:flex!important}
   if (window.top !== window) Element.prototype.scrollIntoView = function(){};
   document.addEventListener('DOMContentLoaded', function(){
     if (only==='chat'){ document.title = 'Chat demo'; var fd = document.getElementById('foot-data'); if (fd) fd.textContent = 'Chat replies come from the live model.'; return; }
-    var a = document.createElement('a'); a.className = 'to-chat'; a.href = '?only=chat' + (theme ? '&theme=' + theme : ''); a.target = '_blank'; a.rel = 'noopener';
+    var a = document.createElement('a'); a.className = 'to-chat'; a.href = location.pathname + (theme ? '' : '?theme=plain'); a.target = '_blank'; a.rel = 'noopener';
     a.textContent = 'Open the chat'; var b = document.querySelector('.top .brand'); if (b) b.appendChild(a);
   });
 })();</script>
@@ -1766,7 +1766,7 @@ requestAnimationFrame(frame);
 }
 })();
 </script>
-<script>/* /console?only=chat&theme=folio&prompt=...  puts the prompt in the message box (it does not send it).
+<script>/* /console/?prompt=...  puts the prompt in the message box (it does not send it).
    Injected by app.py before </body> of the console's page; the console's own bundle is not touched. */
 (function () {
   var p = new URLSearchParams(location.search).get('prompt');
