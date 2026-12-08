@@ -44,6 +44,8 @@ When the LessWrong explainer is public, add `Explainer | https://www.lesswrong.c
 - The console chat calls the model through a Cloudflare Worker, which answers only pages served from origins on its
   allow-list. `https://thatethannguyen.com` is on it; `e-10.net`, `www.` hosts and `thate10.github.io` are not.
 - Signing in on the console is Auth0, and its callback list must contain the site's origin.
+  `build.py` makes the console ask Auth0 for its Google connection by name, so the popup opens Google's page and Auth0's
+  own page, with its email and password, is never shown. `SIGNIN_WITH` in `build.py` names the connection.
 - The model runs on Modal and scales to zero, so the first message after a quiet spell waits a few minutes for the engine.
 - KaTeX comes from cdnjs. The service worker (`docs/sw.js`) caches it at run time and caches the post and its figures
   after the first visit.
