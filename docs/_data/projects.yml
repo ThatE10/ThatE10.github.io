@@ -11,6 +11,9 @@ tools:
     note: Ten-minute guided timer · works offline
 
 other:
+  - title: Extracting model weights via Taylor Unswift inversion
+    url: https://github.com/ThatE10/Extracting-Model-Weights
+    note: Recovers obfuscated Transformer MLP weights with the Moore–Penrose pseudoinverse
   - title: Bird species by sound
     url: https://github.com/ThatE10/Intro-to-ML-Final
     note: CNN + LSTM audio classifier
