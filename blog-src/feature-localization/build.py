@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Builds the "Localizing Features in Parameter Space" post for GitHub Pages.
 
-    python3 blog-src/localizing-features-in-parameter-space/build.py
+    python3 blog-src/feature-localization/build.py
 
-Writes three pages under docs/blog/localizing-features-in-parameter-space/. None of them starts with Jekyll front matter,
+Writes three pages under docs/blog/feature-localization/. None of them starts with Jekyll front matter,
 so Jekyll copies them untouched (the way it copies docs/tools/brush/) and does not run Liquid over their scripts:
 
     index.html          the post: post.md in personal_template.html, with Figure 1 (widget.html, widget.js) and
@@ -139,6 +139,16 @@ console = read("console_page.html")
 console = swap(console, '"/fonts/', '"/assets/fonts/', what="font URLs")
 # /console?...&prompt=TEXT puts TEXT in the chat's message box (it is not sent)
 console = swap(console, "</body>", "<script>" + read("console_prefill.js") + "</script></body>", 1, "</body>")
+# the sign-in dialog names Pivotal Research, and links its website, where it says who pays and why the email is kept
+PIVOTAL = "el('a', {href: 'https://www.pivotal-research.org', target: '_blank', rel: 'noopener', text: 'Pivotal Research'})"
+console = swap(console,
+               "box.appendChild(el('p', {text: 'This demo runs on GPUs paid for by Pivotal. Sign in to keep going with ' + user + ' on the live model.'}));",
+               "box.appendChild(el('p', {}, ['This demo runs on GPUs paid for by ', " + PIVOTAL
+               + ", '. Sign in to keep going with ' + user + ' on the live model.']));", 1, "sign-in dialog, who pays")
+console = swap(console,
+               "box.appendChild(el('p', {cls: 'ccg-small', text: 'We store your email to report usage to Pivotal; no marketing.'}));",
+               "box.appendChild(el('p', {cls: 'ccg-small'}, ['We store your email to report usage to ', " + PIVOTAL
+               + ", '; no marketing.']));", 1, "sign-in dialog, email note")
 write(os.path.join(OUT, "console", "index.html"), console)
 if not os.path.exists(os.path.join(OUT, "console", "snapshot.json")):
     sys.exit("build: console/snapshot.json is missing (it is committed data, not built)")

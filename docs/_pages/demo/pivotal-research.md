@@ -4,7 +4,7 @@ permalink: /demo/pivotal-research/
 sitemap: false
 ---
 
-<img src="https://media.licdn.com/dms/image/v2/D4E0BAQFtgVfJLMyXJQ/company-logo_200_200/B4EZpJSvRTIwAM-/0/1762166247442/pivotal_org_logo?e=2147483647&v=beta&t=Fg2jiNj6GB9r6q-gEf7vpgYMnuKhL3Z936TsN6m0GaU" alt="Pivotal Research logo" width="128" height="128">
+<a href="https://www.pivotal-research.org"><img src="https://media.licdn.com/dms/image/v2/D4E0BAQFtgVfJLMyXJQ/company-logo_200_200/B4EZpJSvRTIwAM-/0/1762166247442/pivotal_org_logo?e=2147483647&v=beta&t=Fg2jiNj6GB9r6q-gEf7vpgYMnuKhL3Z936TsN6m0GaU" alt="Pivotal Research logo" width="128" height="128"></a>
 
 ## Coming soon
 

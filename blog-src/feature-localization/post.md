@@ -6,7 +6,7 @@ Logan Riggs^2
 Thomas Dooms^3
 Philipp Kreer^1
 Affiliations:
-1 Pivotal Research
+1 Pivotal Research | https://www.pivotal-research.org
 2 Cambridge Boston Alignment Initiative
 3 Independent
 Topic: Technical AI Safety
@@ -76,4 +76,4 @@ To follow the work, see our [GitHub repository](https://github.com/ThatE10/rspd/
 
 # Acknowledgments
 
-Special thanks to everyone who has helped me along the way and supported this research. Thank you to Pivotal Research for providing fiscal sponsorship and the compute necessary to perform these experiments. Thank you to Philipp for his excellent mentorship and perseverance, thank you to Thomas Dooms for pushing me to extend and scale sRSPD, and special thanks to Logan for his guidance on evaluation and next steps. Thank you to MATS Research for hosting me during November.
+Special thanks to everyone who has helped me along the way and supported this research. Thank you to [Pivotal Research](https://www.pivotal-research.org) for providing fiscal sponsorship and the compute necessary to perform these experiments. Thank you to Philipp for his excellent mentorship and perseverance, thank you to Thomas Dooms for pushing me to extend and scale sRSPD, and special thanks to Logan for his guidance on evaluation and next steps. Thank you to [MATS Research](https://www.matsprogram.org) for hosting me during November.
