@@ -1,6 +1,19 @@
 # Selected research cards on the homepage, in display order.
-# tile: one of q3r, jussa, taylor, sequence (drawings in _includes/tiles/).
+# tile: one of srspd, q3r, jussa, sequence (drawings in _includes/tiles/).
 # authors: Markdown; bold your own name with **...**.
+- tile: srspd
+  pill: Research post · 2026
+  title: Localizing Features in Parameter Space
+  url: /blog/feature-localization/
+  authors: "**Ethan Nguyen**, Logan Riggs, Thomas Dooms, Philipp Kreer"
+  links:
+    - label: Post
+      url: /blog/feature-localization/
+    - label: Demo
+      url: /blog/feature-localization/#fig-2
+    - label: Code
+      url: https://github.com/ThatE10/rspd
+
 - tile: q3r
   pill: NeurIPS 2025
   title: "Q3R: Quadratic Reweighted Rank Regularizer for Effective Low-Rank Training"
@@ -13,24 +26,18 @@
       url: https://github.com/ThatE10/q3r
 
 - tile: jussa
-  pill: Preprint · 2025
+  pill: UncertaiNLP 2026
   title: "But what is your honest answer? Aiding LLM-judges with honest alternatives using steering vectors"
-  url: https://arxiv.org/abs/2505.17760
+  url: https://aclanthology.org/2026.uncertainlp-main.28.pdf
   authors: Leon Eshuijs, Archie Chaudhury, Alan McBeth, **Ethan Nguyen**
+  summary: Workshop proceedings, pp. 453–474
   links:
+    - label: Paper
+      url: https://aclanthology.org/2026.uncertainlp-main.28.pdf
     - label: arXiv
       url: https://arxiv.org/abs/2505.17760
     - label: Code
       url: https://github.com/watermeleon/judge_with_steered_response
-
-- tile: taylor
-  pill: AISB project
-  title: Extracting model weights via Taylor Unswift inversion
-  url: https://github.com/ThatE10/Extracting-Model-Weights
-  summary: Recovers obfuscated Transformer MLP weights with the Moore–Penrose pseudoinverse.
-  links:
-    - label: Code
-      url: https://github.com/ThatE10/Extracting-Model-Weights
 
 - tile: sequence
   pill: Demo
