@@ -30,6 +30,7 @@
   title: "But what is your honest answer? Aiding LLM-judges with honest alternatives using steering vectors"
   url: https://aclanthology.org/2026.uncertainlp-main.28.pdf
   authors: Leon Eshuijs, Archie Chaudhury, Alan McBeth, **Ethan Nguyen**
+  summary: Workshop proceedings, pp. 453–474
   links:
     - label: Paper
       url: https://aclanthology.org/2026.uncertainlp-main.28.pdf
