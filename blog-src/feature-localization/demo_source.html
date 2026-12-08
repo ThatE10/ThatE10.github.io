@@ -1175,7 +1175,7 @@ const fig = (()=>{
   const host=document.getElementById('figwrap');
   const DEMO=['python','java','cyber','chinese','y2020','penguin'];
   const CTA='Chat with me live — modify the live model', STATUS=['runtime error','no program'];
-  const CHAT_URL='../console/?only=chat&theme=folio';
+  const CHAT_URL='../console/';
   /* The placard of an open-ended task: green when the answer is what the task asks for, red when it is not. The running model
      read the saved answer and named it with ONE word from a short list (verify_open_tasks.py; the record is verdicts.json).
      A reply that was anything other than exactly one listed word was stored as ???. The page shows only its own phrase for a
@@ -1227,7 +1227,7 @@ const fig = (()=>{
       <button type="button" role="menuitem" data-act="reset"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 10a6.5 6.5 0 1 1-2.2-4.9"/><path d="M16.8 2.6v3.6h-3.6"/></svg><span>Reset knobs to 100%</span></button>
     </div>
     <div class="steps" aria-live="polite"><span class="steps__t"></span></div>
-    <a class="chatbar" href="../console/?only=chat&theme=folio" target="_blank" rel="noopener"><span class="dot"></span><span class="cta">${CTA.split(' — ')[0]}<span class="cta-more"> — ${CTA.split(' — ')[1]}</span></span><span class="go">→</span></a>
+    <a class="chatbar" href="../console/" target="_blank" rel="noopener"><span class="dot"></span><span class="cta">${CTA.split(' — ')[0]}<span class="cta-more"> — ${CTA.split(' — ')[1]}</span></span><span class="go">→</span></a>
     <div class="cursor" aria-hidden="true"><span class="cursor__ring"></span><svg viewBox="0 0 20 26"><path d="M2 2v18l5-4.5 3.5 7.5 3-1.3-3.5-7.4H17z" fill="#161A23" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
   </div>`;
   const root=host.firstElementChild, $=s=>root.querySelector(s);
@@ -1406,7 +1406,7 @@ const fig = (()=>{
     const r=rel(k); menu.style.left=Math.max(8,Math.min(root.clientWidth-menu.offsetWidth-8,r.x))+'px'; menu.style.top=(r.y+r.h+4)+'px';
     const first=menu.querySelector('button:not(:disabled)'); first&&first.focus();
   }
-  const setGo=()=>{ go.href=CHAT_URL+'&prompt='+encodeURIComponent(ta.value.slice(0,4000)); };
+  const setGo=()=>{ go.href=CHAT_URL+'?prompt='+encodeURIComponent(ta.value.slice(0,4000)); };
   function openSheet(){ if(ti<0) return; closeMenu(); ta.value=TASKS[ti].prompt; setGo(); sheet.hidden=false; ta.focus(); ta.setSelectionRange(0,0); ta.scrollTop=0; }
   function closeSheet(back){ if(sheet.hidden) return; sheet.hidden=true; if(back){ const k=kebab(); k&&k.focus(); } }
   ta.addEventListener('input',setGo);

@@ -39,6 +39,11 @@ When the LessWrong explainer is public, add `Explainer | https://www.lesswrong.c
 
 `build.py` writes `index.html` (the post), `demo/index.html` (Figure 2) and `console/index.html`.
 
+The console's address is `/blog/feature-localization/console/`, with nothing after it: `build.py` makes the chat alone,
+in the post's look, what the plain address shows (the console project's page asks for `?only=chat&theme=folio`, which
+still works). `?prompt=TEXT` puts TEXT in the message box, `?only=side` is Side by side alone, `?only=full` the whole
+console, and `?theme=plain` the console's own look.
+
 ## What the page talks to
 
 - The console chat calls the model through a Cloudflare Worker, which answers only pages served from origins on its
