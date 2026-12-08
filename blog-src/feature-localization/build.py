@@ -144,24 +144,33 @@ PIVOTAL = "el('a', {href: 'https://www.pivotal-research.org', target: '_blank', 
 console = swap(console,
                "box.appendChild(el('p', {text: 'This demo runs on GPUs paid for by Pivotal. Sign in to keep going with ' + user + ' on the live model.'}));",
                "box.appendChild(el('p', {}, ['This demo runs on GPUs paid for by ', " + PIVOTAL
-               + ", '. Sign in with Google to keep going with ' + user + ' on the live model. No password is asked for.']));",
+               + ", '. Verify your email address to keep going with ' + user + ' on the live model: a one-time code is sent to it, and no password is asked for.']));",
                1, "sign-in dialog, who pays")
 console = swap(console,
                "box.appendChild(el('p', {cls: 'ccg-small', text: 'We store your email to report usage to Pivotal; no marketing.'}));",
                "box.appendChild(el('p', {cls: 'ccg-small'}, ['We store your email to report usage to ', " + PIVOTAL
                + ", '; no marketing.']));", 1, "sign-in dialog, email note")
-# signing in asks Auth0 for Google by name, so the popup opens Google's own page and never Auth0's, which also offers
-# an email and a password. (An emailed code would be SIGNIN_WITH = "email", once the Auth0 application has that
-# passwordless connection switched on; until then Auth0 answers "the connection is not enabled".)
-SIGNIN_WITH, SIGNIN_LABEL = "google-oauth2", "Continue with Google"
+# "Sign in" is "Verify email": the console asks Auth0 for its passwordless email connection by name, so the popup asks
+# for an email address, sends a one-time code to it and asks for that code. Auth0's page with a password, and its Google
+# button, are never shown. (SIGNIN_WITH = "google-oauth2" would open Google's own page instead.) The Auth0 tenant needs
+# the Email connection on for this application and the Identifier First authentication profile.
+SIGNIN_WITH = "email"
 console = swap(console, "await c.loginWithPopup({}, {popup: popup || undefined, timeoutInSeconds: 600});",
                "await c.loginWithPopup({authorizationParams: {connection: '%s'}}, {popup: popup || undefined, timeoutInSeconds: 600});"
                % SIGNIN_WITH, 1, "sign-in, which connection")
-console = swap(console, "var go = el('button', {cls: 'ccg-go', type: 'button', text: 'Sign in'}); go.onclick = signIn;",
-               "var go = el('button', {cls: 'ccg-go', type: 'button', text: '%s'}); go.onclick = signIn;" % SIGNIN_LABEL,
-               1, "sign-in dialog, button")
-console = swap(console, "go.textContent = S.busy ? 'Signing in…' : 'Sign in'; }",
-               "go.textContent = S.busy ? 'Signing in…' : '%s'; }" % SIGNIN_LABEL, 1, "sign-in dialog, button while idle")
+for old, new, what in [
+    ("box.appendChild(el('h2', {id: 'ccg-h', text: 'Sign in to keep going'}));",
+     "box.appendChild(el('h2', {id: 'ccg-h', text: 'Verify your email to keep going'}));", "heading"),
+    ("var go = el('button', {cls: 'ccg-go', type: 'button', text: 'Sign in'}); go.onclick = signIn;",
+     "var go = el('button', {cls: 'ccg-go', type: 'button', text: 'Verify email'}); go.onclick = signIn;", "button"),
+    ("go.textContent = S.busy ? 'Signing in…' : 'Sign in'; }",
+     "go.textContent = S.busy ? 'Waiting for the code…' : 'Verify email'; }", "button, idle and busy"),
+    ("chipText = 'Sign in to keep going'; chipAct = ['Sign in', function(){ open(ph); }];",
+     "chipText = 'Verify your email to keep going'; chipAct = ['Verify email', function(){ open(ph); }];", "chip"),
+    ("box.appendChild(el('p', {cls: 'ccg-small', text: 'Saved runs need no sign-in.'}));",
+     "box.appendChild(el('p', {cls: 'ccg-small', text: 'Saved runs need no verification.'}));", "saved runs"),
+]:
+    console = swap(console, old, new, 1, "sign-in dialog, " + what)
 write(os.path.join(OUT, "console", "index.html"), console)
 if not os.path.exists(os.path.join(OUT, "console", "snapshot.json")):
     sys.exit("build: console/snapshot.json is missing (it is committed data, not built)")

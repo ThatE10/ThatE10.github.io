@@ -686,7 +686,7 @@ document.addEventListener('DOMContentLoaded', function(){
       var cfg = await ensureCfg();
       if (cfg && cfg.turnstile_sitekey && !S.ts) throw new Error('please complete the check above first');
       var c = await client();
-      await c.loginWithPopup({authorizationParams: {connection: 'google-oauth2'}}, {popup: popup || undefined, timeoutInSeconds: 600});
+      await c.loginWithPopup({authorizationParams: {connection: 'email'}}, {popup: popup || undefined, timeoutInSeconds: 600});
       if (!(await readToken(c))) throw new Error('Auth0 returned no ID token');
       var hd = {'Authorization': 'Bearer ' + S.token};
       if (S.ts) hd['X-Turnstile-Token'] = S.ts;
@@ -822,7 +822,7 @@ document.addEventListener('DOMContentLoaded', function(){
        the box once it was closed */
     var chipText = '', chipAct = null;
     if (ph === 'admin'){ chipText = 'admin · unlimited'; chipAct = ['Leave', function(){ leaveAdmin(); }]; }
-    else if (ph === 'signin'){ chipText = 'Sign in to keep going'; chipAct = ['Sign in', function(){ open(ph); }]; }
+    else if (ph === 'signin'){ chipText = 'Verify your email to keep going'; chipAct = ['Verify email', function(){ open(ph); }]; }
     else if (ph === 'cooldown') chipText = 'Resting · ' + mmss(t.wait);
     else if (ph === 'spent' || ph === 'banned' || ph === 'rejected'){ chipText = ph === 'spent' ? "Today's time is used" : 'Live model unavailable';
       chipAct = ['Details', function(){ open(ph); }]; }
@@ -844,7 +844,7 @@ document.addEventListener('DOMContentLoaded', function(){
     ui.veil.hidden = false;
     var big = box.querySelector('.ccg-big'); if (big) big.textContent = mmss(t.wait || 0);
     var err = box.querySelector('.ccg-err'); if (err){ err.textContent = S.err; err.hidden = !S.err; }
-    var go = box.querySelector('.ccg-go'); if (go){ go.disabled = S.busy || !!(cfg.turnstile_sitekey && !S.ts); go.textContent = S.busy ? 'Signing in…' : 'Continue with Google'; }
+    var go = box.querySelector('.ccg-go'); if (go){ go.disabled = S.busy || !!(cfg.turnstile_sitekey && !S.ts); go.textContent = S.busy ? 'Waiting for the code…' : 'Verify email'; }
     if (t.wait === 0 && (ph === 'cooldown' || ph === 'spent') && Date.now() - S.refreshAt > 15000){ S.refreshAt = Date.now(); refresh(); }
   }
   function refresh(){ realFetch(apiUrl('api/me'), {headers: own(), cache: 'no-store'})
@@ -886,11 +886,11 @@ document.addEventListener('DOMContentLoaded', function(){
     box.appendChild(x);
     var user = mins(cfg.user_s || 1800), rest = mins(cfg.cooldown_s || 600);
     if (ph === 'signin'){
-      box.appendChild(el('h2', {id: 'ccg-h', text: 'Sign in to keep going'}));
-      box.appendChild(el('p', {}, ['This demo runs on GPUs paid for by ', el('a', {href: 'https://www.pivotal-research.org', target: '_blank', rel: 'noopener', text: 'Pivotal Research'}), '. Sign in with Google to keep going with ' + user + ' on the live model. No password is asked for.']));
+      box.appendChild(el('h2', {id: 'ccg-h', text: 'Verify your email to keep going'}));
+      box.appendChild(el('p', {}, ['This demo runs on GPUs paid for by ', el('a', {href: 'https://www.pivotal-research.org', target: '_blank', rel: 'noopener', text: 'Pivotal Research'}), '. Verify your email address to keep going with ' + user + ' on the live model: a one-time code is sent to it, and no password is asked for.']));
       if (signin){
         if (cfg.turnstile_sitekey){ var tb = el('div', {cls: 'ccg-ts'}); box.appendChild(tb); mountTurnstile(tb); }
-        var go = el('button', {cls: 'ccg-go', type: 'button', text: 'Continue with Google'}); go.onclick = signIn; box.appendChild(go);
+        var go = el('button', {cls: 'ccg-go', type: 'button', text: 'Verify email'}); go.onclick = signIn; box.appendChild(go);
         box.appendChild(el('p', {cls: 'ccg-err', hidden: ''}));
         box.appendChild(el('p', {cls: 'ccg-small'}, ['We store your email to report usage to ', el('a', {href: 'https://www.pivotal-research.org', target: '_blank', rel: 'noopener', text: 'Pivotal Research'}), '; no marketing.']));
       } else {
@@ -899,7 +899,7 @@ document.addEventListener('DOMContentLoaded', function(){
           var c = S.cfg || {}; if (c.signin && c.auth){ ui.veil.dataset.phase = ''; paint(); }
           else { var n = box.querySelector('.ccg-small'); if (n) n.textContent = 'Signing in is not available right now.'; } }); }
       }
-      box.appendChild(el('p', {cls: 'ccg-small', text: 'Saved runs need no sign-in.'}));
+      box.appendChild(el('p', {cls: 'ccg-small', text: 'Saved runs need no verification.'}));
       adminKey(box, cfg);
     } else if (ph === 'cooldown'){
       box.appendChild(el('h2', {id: 'ccg-h', text: 'This block is over'}));
