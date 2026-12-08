@@ -1,0 +1,27 @@
+---
+layout: null
+title: "How to one-shot language unlearning"
+permalink: /feature-localization/
+sitemap: false
+target: https://www.lesswrong.com/posts/Rff49ZcDsSFsf8JXP
+---
+<!doctype html>
+<html lang="{{ site.lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.title }} | {{ site.title }}</title>
+<meta name="robots" content="noindex">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{{ page.title }}">
+<meta property="og:site_name" content="{{ site.title }}">
+<link rel="canonical" href="{{ page.target }}">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta http-equiv="refresh" content="0; url={{ page.target }}">
+<script>location.replace({{ page.target | jsonify }});</script>
+</head>
+<body>
+<p>“{{ page.title }}” is published on LessWrong: <a href="{{ page.target }}">{{ page.target }}</a>.</p>
+<p>The post on this site is <a href="/blog/feature-localization/">Localizing Features in Parameter Space</a>.</p>
+</body>
+</html>
