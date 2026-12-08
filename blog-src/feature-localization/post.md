@@ -78,4 +78,4 @@ To follow the work, see our [GitHub repository](https://github.com/ThatE10/rspd/
 
 # Acknowledgments
 
-Special thanks to everyone who has helped me along the way and supported this research. Thank you to [Pivotal Research](https://www.pivotal-research.org) for providing fiscal sponsorship and the compute necessary to perform these experiments. Thank you to Philipp for his excellent mentorship and perseverance, thank you to Thomas Dooms for pushing me to extend and scale sRSPD, and special thanks to Logan for his guidance on evaluation and next steps. Thank you to [MATS Research](https://www.matsprogram.org) for hosting me during November.
+Special thanks to the many people who helped make this project possible, especially to my mentors and research manager for their support during my first independent publication.  I thank [Pivotal Research](https://www.pivotal-research.org/) for fiscal sponsorship and for the compute these experiments required, and [MATS Research](https://www.matsprogram.org/) for hosting me during the month of November.
