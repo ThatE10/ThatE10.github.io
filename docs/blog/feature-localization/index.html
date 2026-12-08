@@ -285,11 +285,13 @@ Links:
 GitHub repository | https://github.com/ThatE10/rspd/tree/main
 ---
 
+A longer explainer is available here for full detail: [How to one-shot language unlearning](https://thatethannguyen.com/blog/one-shot-language-unlearning/).
+
 # Introduction
 
-Weights control what a model does, yet no one can reshape them deliberately: we mould behavior from the outside, through optimization objectives and reward functions. Supervised representation-space-aware parameter decomposition (sRSPD) finds the low-rank parameter component corresponding to the weights that computes an isolated behavior; subtracting it erases that behavior. Our technique is cheap: a closed-form solve with no gradient steps, it takes less than an hour on one H100 to erase Dutch from Gemma 4 31B. It is supervised: a target set and a retained set choose the behavior. It scales linearly, we isolate over 20 unique concepts from Meta's Muse-Glimmer-30B, for less than $300.
+Weights control what a model does, yet no one can reshape them deliberately. Currently, we mold model behavior from the outside, through optimization objectives and reward functions. Supervised representation-space-aware parameter decomposition (sRSPD) finds the low-rank parameter component corresponding to the weights that computes an isolated behavior; subtracting it erases that behavior. Our technique is cheap: a closed-form solve with no gradient steps, it takes less than an hour on one H100 to erase Dutch from Gemma 4 31B. It is supervised: a target set and a retained set choose the behavior. It scales linearly, we isolate over 20 unique concepts from Meta's Muse-Glimmer-30B, for less than $300.
 
-We modify every linear layer.  Take $W$ for the weights of one linear layer, $X$ for its input activations on the target distrubution and $Y$ for the activations on the retained distrubution. sRSPD fits a low-rank $M$ that matches $W$ on $X$ and stays near zero on $Y$, then edits the layer to $W - M$. Drag the point $x$ through the activation space to follow its behavior
+We modify every linear layer.  Take $W$ for the weights of one linear layer, $X$ for its input activations on the target distribution and $Y$ for the activations on the retained distribution. sRSPD fits a low-rank $M$ that matches $W$ on $X$ and stays near zero on $Y$, then edits the layer to $W - M$. Drag the point $x$ through the activation space to follow its behavior
 
 ```widget
 isolating-component
