@@ -25,6 +25,15 @@ readers on to `/blog/feature-localization/`.
 When the LessWrong explainer is public, add `Explainer | https://www.lesswrong.com/posts/Rff49ZcDsSFsf8JXP` under
 `Links:` in `post.md`. The private draft link is not kept here because this repository is public.
 
+## Link previews
+
+Each page names a 1200 x 630 picture in its `og:image`, which Slack, Discord and other chat apps show under a shared
+link: `preview.png` for the post (Figure 1's intersecting regions) and `console/preview.png` for the console (the
+confused robot from Figure 2). `build.py` writes the tags, with absolute addresses on `https://thatethannguyen.com`,
+and stops when a picture is missing. To redraw the pictures after a figure changes, serve the built site and run
+`make_previews.js` (its header has the commands; it needs Playwright). Chat apps keep a link's preview for a while, so
+a link shared before a change can show the old one.
+
 ## Files
 
 | File | What it is |
@@ -35,6 +44,7 @@ When the LessWrong explainer is public, add `Explainer | https://www.lesswrong.c
 | `demo_source.html` | Figure 2, the task demo. It is a page of its own that the post embeds in an iframe |
 | `folio-fonts.css` | `@font-face` rules for the faces in `docs/assets/fonts` |
 | `console_page.html`, `console_prefill.js` | The console that Figure 2's chat link opens, as the console project built it. `docs/blog/feature-localization/console/snapshot.json` holds the saved runs it answers from |
+| `make_previews.js` | Draws the two link-preview pictures from the built pages |
 | `verify_open_tasks.py`, `verdicts.json` | The one-word check of the open tasks in Figure 2, and its record |
 
 `build.py` writes `index.html` (the post), `demo/index.html` (Figure 2) and `console/index.html`.

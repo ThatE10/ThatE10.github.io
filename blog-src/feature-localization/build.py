@@ -24,6 +24,26 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SLUG = os.path.basename(HERE)
 OUT = os.path.normpath(os.path.join(HERE, "..", "..", "docs", "blog", SLUG))
 SITE = "Ethan Nguyen"
+# Link previews (Slack, Discord and others) need absolute addresses; this is the host in docs/CNAME.
+ORIGIN = "https://thatethannguyen.com"
+URL = "%s/blog/%s/" % (ORIGIN, SLUG)
+
+
+def preview(url, image, alt):
+    """The tags a chat app reads to draw a large picture under a shared link. make_previews.js draws the pictures."""
+    if not os.path.exists(os.path.join(OUT, image)):
+        sys.exit("build: %s is missing; make_previews.js draws it" % image)
+    src = URL + image
+    return [
+        '<meta property="og:url" content="%s">' % url,
+        '<meta property="og:image" content="%s">' % src,
+        '<meta property="og:image:type" content="image/png">',
+        '<meta property="og:image:width" content="1200">',
+        '<meta property="og:image:height" content="630">',
+        '<meta property="og:image:alt" content="%s">' % html.escape(alt, quote=True),
+        '<meta name="twitter:card" content="summary_large_image">',
+        '<meta name="twitter:image" content="%s">' % src,
+    ]
 
 
 def read(name):
@@ -102,7 +122,8 @@ head = "\n".join([
     '<meta property="og:title" content="%s">' % html.escape(title, quote=True),
     '<meta property="og:description" content="%s">' % html.escape(desc, quote=True),
     '<meta property="og:site_name" content="%s">' % SITE,
-    '<meta name="twitter:card" content="summary">',
+] + preview(URL, "preview.png", "Figure 1 of the post: the target set X and the retained set Y intersect in activation "
+                                 "space, and the weight W maps both to the output.") + [
     '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
     '<link rel="apple-touch-icon" href="/assets/img/icon-180.png">',
     '<link rel="manifest" href="/site.webmanifest">',
@@ -136,6 +157,18 @@ write(os.path.join(OUT, "demo", "index.html"), demo)
 
 # ── the console ─────────────────────────────────────────────────────────────────────────────────────────────────
 console = read("console_page.html")
+console_title = "Live demo: Concept Erasure through Feature Localization"
+console_desc = ("Chat with Meta's Muse-Glimmer-30B, edited with sRSPD: lower any of 20 knobs and see what the model "
+                "can no longer do.")
+console = swap(console, "<title>Live demo</title>", "\n".join([
+    "<title>Live demo</title>",
+    '<meta name="description" content="%s">' % html.escape(console_desc, quote=True),
+    '<meta property="og:type" content="website">',
+    '<meta property="og:title" content="%s">' % html.escape(console_title, quote=True),
+    '<meta property="og:description" content="%s">' % html.escape(console_desc, quote=True),
+    '<meta property="og:site_name" content="%s">' % SITE,
+] + preview(URL + "console/", "console/preview.png",
+            "A confused robot with question marks over its head, captioned: where did it go?")), 1, "console title")
 console = swap(console, '"/fonts/', '"/assets/fonts/', what="font URLs")
 # The console's plain address is the chat alone in the post's look: what ?only=chat&theme=folio asked for is what an
 # address without those two gives. They still work when given: ?only=side is Side by side alone, any other value of
